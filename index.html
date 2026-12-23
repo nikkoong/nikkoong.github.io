@@ -24,8 +24,8 @@
   try { if (sessionStorage.getItem("no-booted") || location.hash.length > 1) document.documentElement.classList.add("skip-boot"); } catch (e) {}
 })();
 </script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261223">
-<link rel="apple-touch-icon" href="assets/icon.svg?v=20261223">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261224">
+<link rel="apple-touch-icon" href="assets/icon.svg?v=20261224">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nicholas Ong">
@@ -40,8 +40,8 @@
 <meta name="twitter:image" content="https://nikkoong.github.io/assets/og.png">
 <meta name="twitter:title" content="Nicholas Ong — Portfolio">
 <meta name="twitter:description" content="Group PM, AI &amp; Data Platforms @ Capital One. 5 patents, 820K engineering hours saved, one children's book about Bessel functions.">
-<link rel="stylesheet" href="styles.css?v=20261223">
-<link rel="stylesheet" href="desktop.css?v=20261223">
+<link rel="stylesheet" href="styles.css?v=20261224">
+<link rel="stylesheet" href="desktop.css?v=20261224">
 </head>
 <body class="booting">
 
@@ -1003,6 +1003,7 @@
   <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <!-- dock -->
+  <button class="home-bar" id="homeBar" aria-label="Go to home screen" hidden></button>
   <nav class="dock" id="dock" aria-label="Dock">
     <ul class="dock-list">
       <li><button class="dock-item" data-win="finder" data-tip="Finder" aria-label="Finder"><svg class="dock-ic di-app"><use href="#i-app-finder"/></svg></button></li>
@@ -1065,15 +1066,16 @@
 
 </main>
 
-<script src="assets/catalog.js?v=20261223"></script>
-<script src="assets/feed.js?v=20261223"></script>
-<script src="assets/notes.js?v=20261223"></script>
-<script src="assets/desktop.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
-<script src="scene.js?v=20261223"></script>
-<script src="os.js?v=20261223"></script>
-<script src="apps.js?v=20261223"></script>
-<script src="widgets.js?v=20261223"></script>
+<script src="assets/catalog.js?v=20261224"></script>
+<script src="assets/feed.js?v=20261224"></script>
+<script src="assets/notes.js?v=20261224"></script>
+<script src="assets/desktop.js?v=20261224"></script>
+<script src="app.js?v=20261224"></script>
+<script src="scene.js?v=20261224"></script>
+<script src="os.js?v=20261224"></script>
+<script src="apps.js?v=20261224"></script>
+<script src="widgets.js?v=20261224"></script>
+<script src="phone.js?v=20261224"></script>
 <noscript><style>#bootScreen{display:none}</style></noscript>
 </body>
 </html>

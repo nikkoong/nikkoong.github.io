@@ -16,11 +16,13 @@ let cascade = 0;
 
 /* ── OS bus: the small public surface shared with os.js / apps.js / widgets.js ── */
 const listeners = {};
+const phoneMQ = matchMedia("(max-width:739px), (max-height:500px) and (pointer:coarse)");
 const OS = window.OS = {
   $, $$, clamp, esc, rich, reduce,
   on(ev, fn){ (listeners[ev] ||= []).push(fn); },
   emit(ev, detail){ (listeners[ev] || []).forEach(fn => fn(detail)); },
-  isPhone: () => innerWidth < 740,
+  /* must match the phone @media query in styles.css and desktop.css (includes big phones held sideways) */
+  isPhone: () => phoneMQ.matches,
   /* storage never throws (private mode, blocked cookies, corrupt JSON) */
   load(key, fallback){ try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
   save(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
@@ -76,7 +78,7 @@ function tickClock(){
   const wd = d.toLocaleDateString("en-US",{weekday:"short"});
   const mo = d.toLocaleDateString("en-US",{month:"short"});
   const time = d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
-  clockEl.textContent = innerWidth < 740 ? time : `${wd} ${mo} ${d.getDate()}  ${time}`;
+  clockEl.textContent = OS.isPhone() ? time : `${wd} ${mo} ${d.getDate()}  ${time}`;
 }
 tickClock(); setInterval(tickClock, 15000);
 
@@ -338,9 +340,9 @@ function openWin(id, trigger){
   if (id === "activity") renderFeed();   /* re-stream the essay cascade on each open */
   OS.emit("open", id);
 }
-function minimizeWin(id){
+function minimizeWin(id, slow){
   const st = REG[id]; if (!st || !st.open || st.min) return;
-  if (!reduce && !OS.isPhone()){
+  if (!reduce && (slow || !OS.isPhone())){
     genie(st, false, syncDock);
     st.min = true; st.el.hidden = true;
   } else { st.min = true; hideElement(st.el, syncDock); }

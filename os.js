@@ -286,7 +286,8 @@ function paintSpot(){
 }
 const spot = surface("spot", $("#spot"), { open(){ $("#spotIn").value = ""; paintSpot(); $("#spotIn").focus(); } });
 function runSpot(i){ const r = results[i]; if (!r) return; spot.hide(); r.url ? window.open(r.url,"_blank","noopener") : r.run(); }
-$("#spotIn").addEventListener("input", paintSpot);
+/* phones have no keyboard until a field is focused, so Spotlight hears the magic words too */
+$("#spotIn").addEventListener("input", e => { const v = e.target.value.trim().toLowerCase(); if (Object.hasOwn(MAGIC, v) && OS.isPhone()){ spot.hide(); OS.goHome?.(); return void magic(v); } paintSpot(); });
 $("#spotIn").addEventListener("keydown", e => {
   if (e.key === "Enter"){ e.preventDefault(); return runSpot(sel); }
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
@@ -446,13 +447,14 @@ function objection(){
 }
 /* ── typed anywhere outside a text field ── */
 let typed = "", keys = [];
+const MAGIC = { objection:() => objection(), cabbage:() => { rain(["🥬","🥬","🥬","🥗"],90); OS.unlock("cabbage"); }, uuddlrlrba:() => turbine() };
+const magic = s => { const w = Object.keys(MAGIC).find(w => s.endsWith(w)); if (w) MAGIC[w](); return !!w; };
 const KONAMI = "ArrowUp ArrowUp ArrowDown ArrowDown ArrowLeft ArrowRight ArrowLeft ArrowRight b a";
 document.addEventListener("keydown", e => {
   if (e.target.matches?.("input,textarea,[contenteditable]") || e.metaKey || e.ctrlKey) return;
   keys = [...keys, e.key].slice(-10); if (keys.join(" ").toLowerCase() === KONAMI.toLowerCase()) turbine();
   if (e.key.length !== 1) return; typed = (typed + e.key.toLowerCase()).slice(-12);
-  if (typed.endsWith("objection")){ typed = ""; objection(); }
-  if (typed.endsWith("cabbage")){ typed = ""; rain(["🥬","🥬","🥬","🥗"],90); OS.unlock("cabbage"); }
+  if (magic(typed)) typed = "";
 });
 function turbine(){
   document.body.classList.add("turbine"); OS.unlock("konami"); const a = OS.audio();
@@ -561,7 +563,8 @@ $$(".dock-item:not([data-win])").forEach(b => b.addEventListener("click", () => 
 /* ── first run ── */
 OS.on("ready", () => {
   setTimeout(() => bee.set(true), 3500);
-  if (load("no-seen", false) || OS.isPhone()) return; save("no-seen", true);
+  if (load("no-seen", false)) return; save("no-seen", true);
+  if (OS.isPhone()) return void setTimeout(() => { if (!OS.covered) notify({ icon:"👋", title:"This is a working computer", body:"It just fits in your pocket. Tap the bee, or drag the sun in the Solar widget." }); }, 3500);
   setTimeout(() => notify({ icon:"👋", title:"This is a working computer", body:"⌘K searches everything. Or drag the sun in the Solar widget.", sticky:true, act:() => OS.openNote?.("keys") }), 5000);
 });
 /* say hi to anyone who opens devtools */

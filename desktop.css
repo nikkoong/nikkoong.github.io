@@ -6,8 +6,8 @@
    ═══════════════════════════════════════════════════ */
 
 /* ── 1. Accent + boot ── */
-:root{--glass:rgba(34,34,42,.62);--glass-line:rgba(255,255,255,.14);--side-solid:#26262e;--dock-want:50px}
-:root[data-appearance="light"]{--glass:rgba(248,248,252,.76);--glass-line:rgba(255,255,255,.6);--side-solid:#eeeff4}
+:root{--glass:rgba(34,34,42,.62);--glass-solid:rgba(38,40,52,.9);--glass-line:rgba(255,255,255,.14);--side-solid:#26262e;--dock-want:50px}
+:root[data-appearance="light"]{--glass:rgba(248,248,252,.76);--glass-solid:rgba(248,248,252,.92);--glass-line:rgba(255,255,255,.6);--side-solid:#eeeff4}
 :root[data-accent]{--accent:var(--acc);
   --accent-soft:color-mix(in srgb,var(--acc) 26%,transparent);--accent-soft2:color-mix(in srgb,var(--acc) 22%,transparent);
   --accent-line:color-mix(in srgb,var(--acc) 50%,transparent);--accent-wash:color-mix(in srgb,var(--acc) 12%,transparent);
@@ -238,25 +238,72 @@ svg.di-app{width:100%;height:100%;border-radius:23%}
 .home{display:none}
 
 /* ── 11. Phone: a home screen, with full-screen app sheets ── */
-@media (max-width:739px){
+.home-bar{display:none}
+@media (max-width:739px), (max-height:500px) and (pointer:coarse){
   .desk-icons,#stickies,.resizer,.rz,.tl-zoom,.tl-min{display:none!important}
-  .home{display:contents}.home-card{order:1;margin:14px 16px 0;cursor:pointer}.widgets{order:2}.home .lp-grid{order:3;padding:4px 16px 120px;width:100%}
+  .home{display:contents}.home-card{order:1;margin:14px 16px 0;cursor:pointer}.widgets{order:2}.home .lp-grid{order:3;position:relative;padding:4px 16px calc(120px + var(--sab));width:100%}
   .popover,.nc,.toasts{position:fixed}.f-status{display:none}
-  #desktop{overflow-y:auto;display:flex;flex-direction:column;padding-top:48px}
-  .menubar{position:fixed}.wallpaper,#scene,#sceneFx{position:fixed}
+  #desktop{overflow-y:auto;display:flex;flex-direction:column;padding-top:calc(48px + var(--sat));overscroll-behavior:contain}
+  :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+  .menubar{position:fixed;height:calc(36px + var(--sat));padding:var(--sat) calc(8px + var(--sar)) 0 calc(8px + var(--sal))}.wallpaper,#scene,#sceneFx{position:fixed}
   .widgets{position:relative;inset:auto;display:flex;gap:12px;overflow-x:auto;padding:16px;scroll-snap-type:x proximity;scrollbar-width:none;pointer-events:auto;flex:none}
-  .widget{flex:none;scroll-snap-align:center;touch-action:pan-x}
-  .home-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;flex:none;background:var(--glass);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px)}.home-card .di-big{width:58px;height:58px;font-size:22px;flex:none;margin:0}.home-card h2{margin:0;font-size:18px}.home-card p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
-  .home .lp-grid,.launchpad .lp-grid{grid-template-columns:repeat(4,1fr);gap:20px 4px}.lp-app{font-size:11px;text-align:center;line-height:1.2}.lp-app>.di-app{width:60px;height:60px}
-  .window{position:fixed;left:0!important;top:36px!important;--fw:100vw!important;width:100vw!important;max-width:none;border-radius:0;animation:sheetIn .34s var(--ease)}
+  /* live blur over a moving wallpaper is what heats phones up: only the bars keep it */
+  .widget{flex:none;scroll-snap-align:center;touch-action:pan-x;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.widget:is(.w-music,.w-calendar){background-color:var(--glass-solid)}
+  .home-card{display:flex;align-items:center;gap:14px;padding:14px;border-radius:22px;flex:none;position:relative;background:var(--glass-solid)}.home-card .di-big{width:58px;height:58px;font-size:22px;flex:none;margin:0}.home-card h2{margin:0;font-size:18px}.home-card p{margin:3px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
+  .home .lp-grid,.launchpad .lp-grid{grid-template-columns:repeat(4,1fr);gap:20px 4px}.lp-app{font-size:12px;font-weight:500;text-align:center;line-height:1.2}.lp-app>.di-app{width:60px;height:60px}
+  .window{position:fixed;left:0!important;top:calc(36px + var(--sat))!important;--fw:100vw!important;width:100vw!important;max-width:none;border-radius:0;animation:sheetIn .34s var(--ease)}
   @keyframes sheetIn{from{transform:translateY(40%);opacity:0}}
   .win-titlebar{height:46px;border-radius:0;border-width:0 0 1px;cursor:default}.tl{width:16px;height:16px}.tl::before{inset:-15px}.win-title{font-size:15px}
-  .win-body,.window[data-auto] .win-body{height:calc(100dvh - 36px - 46px)!important;max-height:none;border-radius:0;border:0;padding-bottom:86px}
-  .calc,.term{padding-bottom:96px!important}
+  .win-body,.window[data-auto] .win-body{height:calc(var(--vvh,100dvh) - 82px - var(--sat))!important;max-height:none;border-radius:0;border:0;padding:0 var(--sar) calc(24px + var(--sab)) var(--sal)}
+  .win-body:is(.proj-body,.writing-body,.act-body){padding:12px calc(12px + var(--sar)) calc(34px + var(--sab)) calc(12px + var(--sal))}
+  .in-app .mb-left>.menu-wrap:nth-child(3){display:none}
+  .kb .win-body{padding-bottom:0!important}
+  .about-body,.mac-body{padding:22px calc(18px + var(--sar)) calc(34px + var(--sab)) calc(18px + var(--sal))!important}
+  .skills-body{padding:14px calc(18px + var(--sar)) calc(34px + var(--sab)) calc(18px + var(--sal))!important}
+  .term{padding:10px calc(13px + var(--sar)) calc(32px + var(--sab)) calc(13px + var(--sal))!important;background:#12131a!important}
+  .calc{padding:6px calc(14px + var(--sar)) calc(32px + var(--sab)) calc(14px + var(--sal))!important}.calc-keys{flex:1;min-height:0;grid-auto-rows:1fr;gap:10px;touch-action:manipulation}.calc-keys button{aspect-ratio:auto;border-radius:99px;font-size:24px}
+  /* an open app owns the screen: the Dock, desktop and bee step out, and a home bar steps in */
+  .dock,.home,.widgets{transition:opacity .22s,visibility .22s}.in-app .dock,.in-app .home-card,.in-app .home .lp-grid,.in-app .widgets{opacity:0;visibility:hidden;pointer-events:none}.in-app .bee{display:none}.in-app #desktop{overflow:hidden}
+  .home-bar{display:block;position:fixed;left:50%;bottom:0;z-index:640;width:min(260px,60vw);height:calc(26px + var(--sab));transform:translateX(-50%);touch-action:none;-webkit-touch-callout:none}.home-bar::after{content:"";position:absolute;left:50%;bottom:calc(7px + var(--sab)*.4);width:134px;height:5px;margin-left:-67px;border-radius:9px;background:var(--text);opacity:.75;transition:transform .2s}.home-bar:active::after{transform:scaleX(1.12)}.home-bar[hidden],.kb .home-bar{display:none}
+  /* thumbs are bigger than cursors */
+  .mb-item,.mb-brand,.status-item,button.clock{height:36px;min-width:40px;justify-content:center}.menu-item{min-height:42px;font-size:15px}.mi-key{display:none}
+  .toolbar{min-height:52px;padding:4px 10px}.tb{width:42px;height:42px}.btn-primary,.btn-sub{min-height:40px;font-size:14px}.set-row{min-height:52px}.seg button{padding:9px 22px}.swatches button{width:32px;height:32px}
+  .link{padding:10px 0;margin:-6px 0;font-size:14px}.muted .link,.cal-foot .link{padding:12px 0;margin:-12px 0}.ms-go{position:relative}.ms-go::after{content:"";position:absolute;inset:-9px}
+  .mon th:nth-child(4),.mon td:nth-child(4){display:none}.mon td{padding-block:9px}.mon{font-size:14px}.mail-row{min-height:50px}.spot{top:calc(48px + var(--sat))}.spot-it{padding-block:9px}
+  .toast .t-x{opacity:1}
   input,textarea,[contenteditable]{font-size:16px!important}
-  .dock{position:fixed;bottom:max(8px,env(safe-area-inset-bottom))}.dock-div,.dock-list li:has(.dk-md,.dk-lg){display:none!important}
-  .side{width:132px}.notes-side{width:118px}.mu-top .mu-art{width:92px;height:92px;font-size:46px}.cal-e{font-size:9px;padding:1px 3px}.cal-e small{display:none}.sec-list{grid-template-columns:1fr}
+  .dock{position:fixed;bottom:max(8px,var(--sab))}.dock-div,.dock-list li:has(.dk-md,.dk-lg){display:none!important}
+  .mu-top .mu-art{width:92px;height:92px;font-size:46px}.cal-e{font-size:9px;padding:1px 3px}.cal-e small{display:none}.sec-list{grid-template-columns:1fr}
   .toolbar .muted{display:none}.clock{display:block!important}.batt-pct{display:none}.cc{width:min(318px,calc(100vw - 16px))}.nc{width:auto;left:10px}
   .f-items{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.swatches{flex-wrap:wrap}.mail-foot{flex-wrap:wrap}
 }
+/* portrait phones: sidebars turn into a row of chips above the content */
+@media (max-width:560px){
+  .split,.notes-body,.feat-body{flex-direction:column!important}
+  .side,.feat-side{width:100%;height:auto;border-right:0;border-bottom:1px solid var(--hair)}
+  .side,.feat-nav{display:flex;flex:none;gap:7px;overflow:auto hidden;padding:9px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .side::-webkit-scrollbar,.feat-nav::-webkit-scrollbar{display:none}
+  .side h4,.feat-group-label{display:none}.feat-group{display:contents}
+  .side button:not(.btn-sub):not(.n-it),.feat-item{flex:none;width:auto;min-height:40px;padding:0 14px;border-radius:99px;font-size:14px;white-space:nowrap;background:var(--card)}
+  .n-it{flex:none;width:158px;margin:0;background:var(--card)}.side .btn-sub{flex:none;width:auto;align-self:center}
+  .feat-search{height:48px}.feat-item[hidden],.feat-group[hidden]{display:none}
+}
+/* phones held sideways: short, wide */
+@media (max-height:500px) and (pointer:coarse){
+  .dock{--dk:40px;padding:5px 9px 9px}.home .lp-grid{grid-template-columns:repeat(6,1fr);padding-bottom:80px}.home-card{margin-inline:calc(16px + var(--sal)) calc(16px + var(--sar))}
+  .win-titlebar{height:38px}.window .win-body,.window[data-auto] .win-body{height:calc(var(--vvh,100dvh) - 74px - var(--sat))!important}
+  .calc-out{height:34px;line-height:34px;font-size:28px}.calc-sub{display:none}.calc-keys{margin-top:4px;gap:6px}.calc-keys button{font-size:17px}
+  .side{width:178px}.feat-side{width:236px}.mu-top .mu-art{width:64px;height:64px;font-size:32px}.mon-graph,.mail-foot small{display:none}
+}
+/* tablets: desktop layout, touch-sized controls. 16px text stops iOS zooming into fields */
+@media (pointer:coarse){
+  input:not([type=range]),textarea,select,[contenteditable],.term,.term input{font-size:16px!important}
+  .tl{width:16px;height:16px}.traffic{gap:12px}.tl::before{inset:-12px -6px}
+  .side button:not(.n-it),.feat-item{min-height:38px}.link{padding:8px 0;margin:-6px 0}
+  input[type=range]::-webkit-slider-thumb{width:26px;height:26px}input[type=range]::-moz-range-thumb{width:26px;height:26px}
+  .btn-sub,.btn-primary{min-height:36px}.mail-row .btn-sub{min-height:36px;padding:0 14px}.tb{width:38px;height:38px}
+  .toast .t-x{opacity:1}
+}
+@media (max-width:360px){.mu-top input[type=range],.mu-top input[type=range]~*,.mu-vol,.batt{display:none!important}.lp-app>.di-app{width:54px!important;height:54px!important}.mb-item,.mb-brand,.status-item,button.clock{min-width:32px!important;padding-inline:5px!important}}
 @media (max-width:1020px){.dock-list li:has(.dk-lg){display:none}}
+@media (min-width:740px) and (max-width:900px){.dock{--dk:min(var(--dock-want,50px),calc((100vw - 90px)/16 - 6px))}.batt-pct,.menu-wrap:has(>.mb-item:nth-child(1)):nth-child(5){display:none}}

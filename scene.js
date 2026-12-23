@@ -317,6 +317,17 @@ function rooftop(c, u, near, alt, night){
 }
 
 /* ── animated layer ── */
+/* a cloud is painted once at half size (it's all blur) and repainted only when the light changes */
+function cloudSprite(c, col, a){
+  const q8 = col.map(v => v>>3<<3), key = q8+"|"+a+"|"+c.w; if (c.key === key) return c.sprite;
+  const x0 = Math.min(...c.puffs.map(([dx,,s]) => dx-1.5*s))*c.w, x1 = Math.max(...c.puffs.map(([dx,,s]) => dx+1.5*s))*c.w,
+    y0 = Math.min(...c.puffs.map(([,dy,s]) => dy-.5*s))*c.w, y1 = Math.max(...c.puffs.map(([,dy,s]) => dy+.5*s))*c.w;
+  const m = c.sprite ?? document.createElement("canvas"); m.width = Math.max(1,Math.ceil((x1-x0)/2)); m.height = Math.max(1,Math.ceil((y1-y0)/2)); m.ox = x0; m.oy = y0;
+  const k = m.getContext("2d"); k.scale(.5,.5); k.translate(-x0,-y0);
+  c.puffs.forEach(([dx,dy,s]) => { const R = s*c.w, q = k.createRadialGradient(0,0,0,0,0,R); q.addColorStop(0,css(q8,a)); q.addColorStop(1,css(q8,0));
+    k.save(); k.translate(dx*c.w,dy*c.w); k.scale(1.5,.5); k.fillStyle = q; k.fillRect(-R,-R,2*R,2*R); k.restore(); });
+  c.key = key; return c.sprite = m;
+}
 let last = 0, plane = null, clock = 0;
 function paintFx(now){
   const dt = Math.min(.2,(now-last)/1000); clock += dt;
@@ -326,11 +337,7 @@ function paintFx(now){
   clouds.forEach((c,i) => {
     if (!cloudy && i > 3) return;
     c.x += c.v*dt*(.6 + OS.weather.wind/12); if (c.x - c.w > W) c.x = -c.w;
-    c.puffs.forEach(([dx,dy,s]) => {
-      const X = c.x+dx*c.w, Y = c.y+dy*c.w, R = s*c.w, q = f.createRadialGradient(X,Y,0,X,Y,R);
-      q.addColorStop(0,css(cc,density*.6)); q.addColorStop(1,css(cc,0)); f.fillStyle = q; f.save();
-      f.translate(X,Y); f.scale(1.5,.5); f.translate(-X,-Y); f.fillRect(X-R,Y-R,2*R,2*R); f.restore();
-    });
+    const m = cloudSprite(c, cc, density*.6); f.drawImage(m, c.x+m.ox, c.y+m.oy, m.width*2, m.height*2);
   });
   if (night > .3 && !cloudy) for (let i=0;i<26;i++){ const s = stars[i], a = .5+.5*Math.sin(clock*1.6+s.p*5);
     f.fillStyle = `rgba(255,255,255,${a*night})`; f.fillRect(s.x-.4,s.y-.4,s.s+.9,s.s+.9); }
@@ -372,7 +379,7 @@ function paintFx(now){
 function paint(){ if (!live || !W) return; paintStatic(); if (reduce){ last = 0; paintFx(1); } }
 function size(){
   if (!live) return;
-  const dpr = Math.min(devicePixelRatio || 1, 2), fd = Math.min(dpr, 1.25);
+  const dpr = Math.min(devicePixelRatio || 1, 2), fd = OS.isPhone() ? 1 : Math.min(dpr, 1.25);
   W = innerWidth; H = innerHeight;
   cv.width = W*dpr; cv.height = H*dpr; g.setTransform(dpr,0,0,dpr,0,0);
   fx.width = W*fd; fx.height = H*fd; f.setTransform(fd,0,0,fd,0,0);
@@ -380,15 +387,16 @@ function size(){
 }
 let raf = 0;
 function loop(now){
-  raf = 0; if (!live || document.hidden || reduce) return;
-  if (now - last > (sceneState.wet ? 40 : 78)){ paintFx(now); last = now; }
+  raf = 0; if (!live || document.hidden || reduce || OS.covered) return;   /* covered: a phone app is on top */
+  if (now - last > (sceneState.wet ? 40 : OS.isPhone() ? 125 : 78)){ paintFx(now); last = now; }
   raf = requestAnimationFrame(loop);
 }
-const kick = () => { if (!raf && live && !document.hidden && !reduce) raf = requestAnimationFrame(loop); };
+const kick = () => { if (!raf && live && !document.hidden && !reduce && !OS.covered) raf = requestAnimationFrame(loop); };
 OS.on("wallpaper", w => {
   live = !!w.live; cv.hidden = fx.hidden = !live;
   if (live){ size(); kick(); }
 });
+OS.on("covered", kick);
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(size, 120); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden){ paint(); kick(); } });
 setInterval(() => { if (scrub === null && !document.hidden) { paint(); OS.emit("scene"); } }, 60000);

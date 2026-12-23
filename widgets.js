@@ -4,7 +4,10 @@
 "use strict";
 const OS = window.OS, { $, $$, clamp, esc, reduce, load, save } = OS, TAU = Math.PI*2;
 const canvas = (el, w, h) => { const c = $("canvas",el), d = Math.min(devicePixelRatio||1,2); c.width = w*d; c.height = h*d; const g = c.getContext("2d"); g.scale(d,d); return g; };
-const deskVisible = () => !document.hidden && !document.body.classList.contains("exposed");
+/* widgets scrolled out of the phone's row don't animate */
+const offscreen = new WeakSet(), seenNow = el => !offscreen.has(el);
+const io = window.IntersectionObserver && new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? offscreen.delete(e.target) : offscreen.add(e.target)));
+const deskVisible = () => !document.hidden && !OS.covered && !document.body.classList.contains("exposed");
 const nycTime = t => new Date(t).toLocaleTimeString("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit"});
 
 const WIDGETS = OS.WIDGETS = [
@@ -28,6 +31,8 @@ const WIDGETS = OS.WIDGETS = [
     const scrub = e => { const r = el.getBoundingClientRect(), now = Date.now(), ha0 = OS.sun(new Date(now)).ha; const ha = clamp((e.clientX-r.left-W/2)/(W/2-6)*180,-179,179); OS.scrubTo(now + (ha-ha0)/15*36e5); };
     /* scrub the whole city through the day; let go and it eases back to now */
     $("canvas",el).addEventListener("pointerdown", e => { const r = el.getBoundingClientRect(); if (e.button || Math.hypot(e.clientX-r.left-hit[0],e.clientY-r.top-hit[1]) > 26) return; e.stopPropagation(); e.preventDefault(); dragging = true; e.target.setPointerCapture(e.pointerId); el.classList.add("scrubbing"); });
+    /* on touch, grabbing the sun must not scroll the widget row */
+    $("canvas",el).addEventListener("touchstart", e => { const r = el.getBoundingClientRect(), t = e.touches[0]; if (Math.hypot(t.clientX-r.left-hit[0],t.clientY-r.top-hit[1]) <= 26) e.preventDefault(); }, { passive:false });
     let pend = null; $("canvas",el).addEventListener("pointermove", e => { const r = el.getBoundingClientRect(); e.target.style.cursor = dragging ? "grabbing" : Math.hypot(e.clientX-r.left-hit[0],e.clientY-r.top-hit[1]) < 26 ? "grab" : ""; if (dragging){ if (!pend) requestAnimationFrame(() => { scrub(pend); pend = null; }); pend = e; } });
     const end = () => { if (!dragging) return; dragging = false; el.classList.remove("scrubbing"); const from = OS.now(); if (Math.abs(from-Date.now()) > 36e5) OS.unlock("timelord"); let t0 = null; const home = n => { if (dragging) return; t0 ??= n; const k = reduce ? 1 : clamp((n-t0-900)/1100,0,1), e = k*k*(3-2*k); if (k >= 1) return OS.scrubTo(null); if (k > 0) OS.scrubTo(from+(Date.now()-from)*e); requestAnimationFrame(home); }; requestAnimationFrame(home); };
     $("canvas",el).addEventListener("pointerup",end); $("canvas",el).addEventListener("pointercancel",end); OS.on("scene",draw); draw();
@@ -43,11 +48,11 @@ const WIDGETS = OS.WIDGETS = [
     /* mode (m,n), zero of J_m */
     const MODES = [[0,1,2.4048],[1,1,3.8317],[2,1,5.1356],[0,2,5.5201],[3,1,6.3802],[1,2,7.0156]], W = 158, H = 158, g = canvas(el,W,H), RINGS = 13, SEG = 36, seen = new Set(); let k = 5, amp = 0, t0 = 0, raf = 0, prof = [];
     const set = i => { k = i; const [m,n,z] = MODES[i]; prof = Array.from({length:RINGS+1},(_,r) => OS.bessel(m,z*r/RINGS)); const peak = Math.max(...prof.map(Math.abs)); prof = prof.map(v => v/peak); $("#drM").textContent = `(${m},${n}) ×${(z/2.4048).toFixed(3)}`; };
-    const draw = now => { const T = (now-t0)/1000, [m,,z] = MODES[k], a = amp*Math.cos(T*z*2.6), hue = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+    const draw = now => { const T = (now-t0)/1000, [m,,z] = MODES[k], a = amp*Math.cos(T*z*2.6);
       g.clearRect(0,0,W,H); const pt = (r,s) => { const th = s/SEG*TAU, rr = r/RINGS; const h = a*prof[r]*Math.cos(m*th); return [79+rr*63*Math.cos(th), 98+rr*28*Math.sin(th)-h*26, h]; };
       for (let s=SEG*.5;s<SEG*1.5;s++) for (let r=RINGS-1;r>=0;r--){ const A = pt(r,s), B = pt(r+1,s), C = pt(r+1,s+1), D = pt(r,s+1), h = (A[2]+B[2]+C[2]+D[2])/4; g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(B[0],B[1]); g.lineTo(C[0],C[1]); g.lineTo(D[0],D[1]); g.closePath(); g.fillStyle = `hsl(${215-h*150},${70+Math.abs(h)*25}%,${46+h*20}%)`; g.fill(); g.strokeStyle = "rgba(255,255,255,.13)"; g.lineWidth = .5; g.stroke(); }
       g.beginPath(); g.ellipse(79,98,63.5,28.5,0,0,TAU); g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = 2; g.stroke(); };
-    const loop = now => { raf = 0; amp *= .9935; if (deskVisible()) draw(now); if (amp > .05) raf = requestAnimationFrame(loop); else { amp = .05; } };
+    let drawn = 0; const loop = now => { raf = 0; amp *= .9935; if (now - drawn > 30 && deskVisible() && seenNow(el)){ drawn = now; draw(now); } if (amp > .05) raf = requestAnimationFrame(loop); else { amp = .05; } };
     const strike = quiet => { set((k+1)%MODES.length); amp = 1; t0 = performance.now(); if (!raf && !reduce) raf = requestAnimationFrame(loop); if (reduce) draw(t0); if (quiet) return;
       const a = OS.audio(), z = MODES[k][2]; if (a) [[1,.4,.9],[1.59,.12,.4],[2.14,.07,.25]].forEach(([r,v,d]) => { const o = a.ac.createOscillator(), q = a.ac.createGain(), n = a.ac.currentTime; o.frequency.setValueAtTime(92*z/2.4048*r*1.06,n); o.frequency.exponentialRampToValueAtTime(92*z/2.4048*r,n+.06); q.gain.setValueAtTime(v*.5,n); q.gain.exponentialRampToValueAtTime(.0001,n+d); o.connect(q).connect(a.out); o.start(); o.stop(n+d+.05); });
       seen.add(k); if (seen.size === MODES.length) OS.unlock("drum"); };
@@ -62,7 +67,7 @@ const WIDGETS = OS.WIDGETS = [
       g.strokeStyle = "rgba(90,150,215,.5)"; g.lineWidth = 3; g.beginPath(); for (let i=0;i<4;i++){ const Y = y+17+i*18; g.moveTo(x+12,Y); g.lineTo(x+w-12,Y); if (i < 3) g.arc(i%2 ? x+12 : x+w-12,Y+9,9,-Math.PI/2,Math.PI/2,!!(i%2)); } g.stroke();
       g.fillStyle = charging ? "#dff3ff" : "#ff9f5a"; for (let i=0;i<9;i++){ const p = ((t/3800+i/9)%1)*3.6, r = Math.min(3,p|0), f = p-r; g.globalAlpha = .95; g.beginPath(); g.arc(r%2 ? x+w-12-(w-24)*Math.min(1,f) : x+12+(w-24)*Math.min(1,f), y+17+r*18, 2.1, 0, TAU); g.fill(); } g.globalAlpha = 1; g.restore(); g.strokeStyle = "rgba(255,255,255,.7)"; g.lineWidth = 2; g.beginPath(); g.roundRect(x,y,w,h,10); g.stroke();
       $("#icP").textContent = pct+"%"; $("#icS").textContent = charging ? "Off-peak: freezing" : "On-peak: melting"; };
-    draw(0); if (!reduce) setInterval(() => { if (deskVisible() && !el.hidden) draw(performance.now()); },80); el.addEventListener("click", () => { if (!el._dragged) OS.act.battery(); }); } },
+    draw(0); if (!reduce) setInterval(() => { if (deskVisible() && !el.hidden && seenNow(el)) draw(performance.now()); },100); el.addEventListener("click", () => { if (!el._dragged) OS.act.battery(); }); } },
 { id:"music", name:"Now Playing", about:"Bagpipes, or a refrigerator.", html:`<div class="mw-art mu-art" id="mwA"></div><b class="mw-t" id="mwT"></b><small class="mw-b" id="mwB"></small><button class="mw-p" id="mwP" aria-label="Play"></button>`,
   start(el){ const draw = () => { const t = OS.music.track, p = OS.music.playing; $("#mwA").textContent = t.art; $("#mwA").className = `mw-art mu-art grad-${t.tint}${p ? " on" : ""}`; $("#mwT").textContent = t.title; $("#mwB").textContent = t.by; $("#mwP").innerHTML = `<svg class="gi"><use href="#i-${p ? "pause" : "play"}"/></svg>`; $("#mwP").setAttribute("aria-label",p ? "Pause" : "Play"); }; OS.on("music",draw); draw(); $("#mwP").addEventListener("click", e => { e.stopPropagation(); OS.music.toggle(); }); el.addEventListener("click", () => { if (!el._dragged) OS.openWin("music"); }); } },
 { id:"calendar", name:"Calendar", about:"This month.", html:`<div class="cw-h" id="cwH"></div><div class="cw-g" id="cwG"></div>`,
@@ -77,7 +82,7 @@ function layout(){
   $$(".widget",host).forEach(el => { const id = el.dataset.w, p = st.pos[id]; el.hidden = !OS.widgetOn(id); if (el.hidden) return; if (phone) return void (el.style.cssText = "");
     const x = p ? p[0] : 14+(i/rows|0)*STEP, y = p ? p[1] : 48+(i%rows)*STEP; if (!p) i++; el.style.cssText = `position:fixed;left:${clamp(x,0,innerWidth-SIZE)}px;top:${clamp(y,38,Math.max(38,innerHeight-SIZE))}px`; });
 }
-WIDGETS.forEach(w => { const el = document.createElement("div"); el.className = `widget w-${w.id}`; el.dataset.w = w.id; el.setAttribute("role","group"); el.setAttribute("aria-label",w.name); el.innerHTML = w.html; host.append(el); w.start(el); OS.draggable(el,{ grid:STEP/4, onDrop:(x,y) => { st.pos[w.id] = [x,y]; keep(); } }); });
+WIDGETS.forEach(w => { const el = document.createElement("div"); el.className = `widget w-${w.id}`; el.dataset.w = w.id; el.setAttribute("role","group"); el.setAttribute("aria-label",w.name); el.innerHTML = w.html; host.append(el); w.start(el); io?.observe(el); OS.draggable(el,{ grid:STEP/4, onDrop:(x,y) => { st.pos[w.id] = [x,y]; keep(); } }); });
 OS.toggleWidget = (id,on) => { st.off = st.off.filter(x => x !== id); if (!on) st.off.push(id); keep(); layout(); }; OS.resetWidgets = () => { st.pos = {}; keep(); layout(); };
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout,100); }); OS.on("ready",layout); layout();
 })();

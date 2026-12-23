@@ -86,14 +86,14 @@ window.NIKKO_DESKTOP = {
     { id: "timelord",  icon: "🌇", name: "Time Lord",             hint: "The sun in the Solar widget looks draggable." },
     { id: "drum",      icon: "🥁", name: "Eigenvalued Customer",  hint: "Hit every mode on the Bessel drum." },
     { id: "cpw",       icon: "🥬", name: "Cabbages per Watt",     hint: "Ask Spotlight about your wattage." },
-    { id: "slowmo",    icon: "🧞", name: "Slow Genie",            hint: "Shift changes how windows leave." },
+    { id: "slowmo",    icon: "🧞", name: "Slow Genie",            hint: "Shift changes how windows leave. On a phone, hold the home bar." },
     { id: "toast",     icon: "🍞", name: "After Dark",            hint: "Stop touching the computer for a while." },
     { id: "hire",      icon: "🤝", name: "Superuser",             hint: "In Terminal, some requests need sudo." },
     { id: "vim",       icon: "🚪", name: "Escaped vim",           hint: "Enter vim. The secret is leaving." },
     { id: "panic",     icon: "💥", name: "Read the Man Page",     hint: "There is one Terminal command everyone warns you about." },
-    { id: "objection", icon: "⚖️", name: "Sustained",             hint: "Type what a lawyer shouts." },
-    { id: "cabbage",   icon: "🌧️", name: "Slaw & Order",          hint: "Type the site's official vegetable." },
-    { id: "konami",    icon: "✈️", name: "Turbine Mode",          hint: "↑ ↑ ↓ ↓ … you know the rest." },
+    { id: "objection", icon: "⚖️", name: "Sustained",             hint: "Type what a lawyer shouts. Spotlight listens too." },
+    { id: "cabbage",   icon: "🌧️", name: "Slaw & Order",          hint: "Type the site's official vegetable. Spotlight will do." },
+    { id: "konami",    icon: "✈️", name: "Turbine Mode",          hint: "↑ ↑ ↓ ↓ … you know the rest. No arrow keys? Tell Spotlight uuddlrlrba." },
     { id: "fridge",    icon: "🧊", name: "Fridge Enjoyer",        hint: "One track in Music is mostly compressor." }
   ]
 };

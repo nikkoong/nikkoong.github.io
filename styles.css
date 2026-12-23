@@ -636,15 +636,13 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
   .stats-row{grid-template-columns:repeat(3,minmax(74px,auto)) minmax(120px,1fr)}
   #win-experience{--fw:min(800px,calc(100vw - 48px))}
 }
-@media (max-width:739px){
+@media (max-width:739px), (max-height:500px) and (pointer:coarse){
   .hide-sm{display:none!important}
   .menubar{font-size:12.5px}
   .dock{padding:7px 10px 12px;bottom:7px}
   .dock-list{gap:6px}
-  .dock{--dk:52px}
+  .dock{--dk:min(52px,calc((100vw - 68px)/6))}
   .popover{width:min(340px,94vw)}
-  .feat-body{flex-direction:column}
-  .feat-side{width:auto;height:28%;border-right:0;border-bottom:1px solid var(--hair)}
   .stats-row{grid-template-columns:repeat(3,1fr)}
   .spark-card{grid-column:1/-1}
   .fact-grid{grid-template-columns:1fr}
