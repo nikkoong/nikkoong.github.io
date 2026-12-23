@@ -20,21 +20,28 @@
   document.documentElement.dataset.appearance = m;
   var t = document.querySelector('meta[name="theme-color"]');
   if (t) t.content = m === "light" ? "#eef0f6" : "#0b0a18";
+  /* the boot screen plays once per session, and never delays a deep link */
+  try { if (sessionStorage.getItem("no-booted") || location.hash.length > 1) document.documentElement.classList.add("skip-boot"); } catch (e) {}
 })();
 </script>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261114">
-<link rel="apple-touch-icon" href="assets/icon.svg?v=20261114">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261223">
+<link rel="apple-touch-icon" href="assets/icon.svg?v=20261223">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nicholas Ong">
 <meta property="og:title" content="Nicholas Ong — Product Leader · Agentic AI &amp; Data Platforms">
 <meta property="og:description" content="9+ years shipping enterprise AI platforms, agentic tooling, document AI, and robotics. Explore the portfolio desktop.">
 <meta property="og:url" content="https://nikkoong.github.io/">
-<meta property="og:image" content="https://nikkoong.github.io/assets/icon.svg">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://nikkoong.github.io/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A desktop computer in the browser: Nicholas Ong's portfolio, with a live New York skyline wallpaper">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://nikkoong.github.io/assets/og.png">
 <meta name="twitter:title" content="Nicholas Ong — Portfolio">
 <meta name="twitter:description" content="Group PM, AI &amp; Data Platforms @ Capital One. 5 patents, 820K engineering hours saved, one children's book about Bessel functions.">
-<link rel="stylesheet" href="styles.css?v=20261114">
+<link rel="stylesheet" href="styles.css?v=20261223">
+<link rel="stylesheet" href="desktop.css?v=20261223">
 </head>
 <body class="booting">
 
@@ -61,7 +68,27 @@
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5v-1a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4 17l4.5-4.5 3 3L16 11l4 4"/></symbol>
 
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3.5 9.5a12.4 12.4 0 0 1 17 0M6.6 13a8 8 0 0 1 10.8 0M9.7 16.4a3.6 3.6 0 0 1 4.6 0M12 19.4v.01"/></symbol>
+  <symbol id="i-cc" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="6.4" rx="3.2"/><rect x="3" y="13.2" width="18" height="6.4" rx="3.2"/><circle cx="17.6" cy="7.7" r="1.4" fill="currentColor"/><circle cx="6.4" cy="16.4" r="1.4" fill="currentColor"/></symbol>
+  <symbol id="i-bt" viewBox="0 0 24 24"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></symbol>
+  <symbol id="i-focus" viewBox="0 0 24 24"><path d="M19.5 14A7.8 7.8 0 1 1 10 4.5 6.4 6.4 0 0 0 19.5 14z"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9.5h3.6L12 5.5v13l-4.4-4H4zM15.5 9a4.4 4.4 0 0 1 0 6M18 6.6a7.8 7.8 0 0 1 0 10.8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 6v12M15.5 6v12" stroke-width="3.4"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 6.5v11l7-5.5zM12.5 6.5v11l7-5.5z" fill="currentColor"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+  <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="6" height="6" rx="1.4"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.4"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.4"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.4"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
+  <symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.2-5.1M19.2 3.8v4h-4"/></symbol>
+  <symbol id="i-saver" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="11.5" rx="2"/><path d="M9 20h6M12 8l.9 1.9 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z"/></symbol>
+
   <!-- ── gradient defs ── -->
+  <linearGradient id="g-grey" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9dce2"/><stop offset="1" stop-color="#8b919c"/></linearGradient>
+  <linearGradient id="g-ink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b3e47"/><stop offset="1" stop-color="#121317"/></linearGradient>
+  <linearGradient id="g-red" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6a74"/><stop offset="1" stop-color="#f5243f"/></linearGradient>
+  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fd0ff"/><stop offset="1" stop-color="#1676ee"/></linearGradient>
+  <linearGradient id="g-paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9ebf0"/></linearGradient>
   <linearGradient id="g-blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4da0ff"/><stop offset="1" stop-color="#1d63d8"/></linearGradient>
   <linearGradient id="g-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43d6b5"/><stop offset="1" stop-color="#0aa187"/></linearGradient>
   <linearGradient id="g-purple" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c07bff"/><stop offset="1" stop-color="#7028e0"/></linearGradient>
@@ -151,21 +178,111 @@
       <path d="M27 24h12M27 31h12M27 38h12"/>
     </g>
   </symbol>
+  <symbol id="i-app-finder" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-sky)"/>
+    <path d="M34 0h15a15 15 0 0 1 15 15v34a15 15 0 0 1-15 15H36.5c-1.6-6.5-2.4-13-2.5-20h-7C27.2 27 29.4 12 34 0z" fill="#eaf6ff"/>
+    <path d="M18 21v6M46 21v6" stroke="#0b2c57" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M13 43c10.5 8.5 27.5 8.5 38 0" fill="none" stroke="#0b2c57" stroke-width="3.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-app-launchpad" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-grey)"/>
+    <g><rect x="13" y="13" width="10" height="10" rx="3" fill="#ff5f57"/><rect x="27" y="13" width="10" height="10" rx="3" fill="#ffb02e"/><rect x="41" y="13" width="10" height="10" rx="3" fill="#30d158"/>
+    <rect x="13" y="27" width="10" height="10" rx="3" fill="#0a84ff"/><rect x="27" y="27" width="10" height="10" rx="3" fill="#fff"/><rect x="41" y="27" width="10" height="10" rx="3" fill="#bf5af2"/>
+    <rect x="13" y="41" width="10" height="10" rx="3" fill="#64d2ff"/><rect x="27" y="41" width="10" height="10" rx="3" fill="#ff375f"/><rect x="41" y="41" width="10" height="10" rx="3" fill="#3a3d46"/></g>
+  </symbol>
+  <symbol id="i-app-terminal" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-grey)"/><rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g-ink)"/>
+    <path d="M14 20l9 8-9 8M27 38h13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-app-safari" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-paper)"/><circle cx="32" cy="32" r="25" fill="url(#g-sky)"/>
+    <circle cx="32" cy="32" r="21" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 4.5" opacity=".8"/>
+    <path d="M47 17L35.5 35.5 28.5 28.5z" fill="#ff3b30"/><path d="M17 47l11.5-18.5 7 7z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-app-music" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-red)"/>
+    <path d="M26 44V19l21-4.5V39" fill="none" stroke="#fff" stroke-width="4.2" stroke-linejoin="round"/><path d="M26 26l21-4.5" stroke="#fff" stroke-width="5"/>
+    <ellipse cx="20.5" cy="44.5" rx="6.5" ry="5.2" fill="#fff"/><ellipse cx="41.5" cy="39.5" rx="6.5" ry="5.2" fill="#fff"/>
+  </symbol>
+  <symbol id="i-app-mail" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-sky)"/><rect x="10" y="17" width="44" height="30" rx="5.5" fill="#fff"/>
+    <path d="M12 20.5L29 34a5 5 0 0 0 6 0l17-13.5" fill="none" stroke="#9cc7f0" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-app-settings" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-grey)"/>
+    <circle cx="32" cy="32" r="19.5" fill="none" stroke="#3f434c" stroke-width="6" stroke-dasharray="5.1 5.1"/>
+    <circle cx="32" cy="32" r="16.5" fill="#d3d7de" stroke="#3f434c" stroke-width="3.5"/><circle cx="32" cy="32" r="5" fill="#3f434c"/>
+    <path d="M32 27V16M36.3 34.5l9.5 5.5M27.7 34.5l-9.5 5.5" stroke="#3f434c" stroke-width="3.4"/>
+  </symbol>
+  <symbol id="i-app-calculator" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-ink)"/><rect x="13" y="10" width="38" height="12" rx="3.5" fill="#8d95a3"/>
+    <g fill="#d9dce2"><circle cx="18" cy="31" r="4.3"/><circle cx="32" cy="31" r="4.3"/><circle cx="18" cy="42" r="4.3"/><circle cx="32" cy="42" r="4.3"/><circle cx="18" cy="53" r="4.3"/><circle cx="32" cy="53" r="4.3"/></g>
+    <g fill="#ff9f0a"><circle cx="46" cy="31" r="4.3"/><circle cx="46" cy="42" r="4.3"/><circle cx="46" cy="53" r="4.3"/></g>
+  </symbol>
+  <symbol id="i-app-monitor" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-paper)"/><rect x="7" y="11" width="50" height="42" rx="6" fill="#15171c"/>
+    <path d="M7 34h10l4-7 5 17 7-26 6 22 4-6h14" fill="none" stroke="#32d74b" stroke-width="3" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-app-mac" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-paper)"/><rect x="11" y="15" width="42" height="28" rx="4" fill="#23262e"/><rect x="13.5" y="17.5" width="37" height="23" rx="2" fill="url(#g-purple)"/>
+    <path d="M6 45h52l-3 4.5H9z" fill="#aab0bb"/><path d="M27 45h10v1.6H27z" fill="#7d838e"/>
+  </symbol>
+  <symbol id="i-app-secrets" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="15" fill="url(#g-amber)"/><path d="M32 9l19 11v22L32 53 13 42V20z" fill="#fff"/>
+    <path d="M26 26a6 6 0 1 1 8.5 5.5c-1.8.9-2.5 2-2.5 4" fill="none" stroke="#f0791f" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="42" r="2.5" fill="#f0791f"/>
+  </symbol>
+  <symbol id="i-trash-empty" viewBox="0 0 64 64">
+    <path d="M12 14h40l-4.5 43a5 5 0 0 1-5 4.5h-21a5 5 0 0 1-5-4.5z" fill="rgba(235,240,250,.62)" stroke="rgba(255,255,255,.85)" stroke-width="1.5"/>
+    <path d="M20 20l2.5 35M28 20l1.2 35M36 20l-1.2 35M44 20l-2.5 35" stroke="rgba(120,130,150,.55)" stroke-width="1.8"/><ellipse cx="32" cy="14" rx="21" ry="4.5" fill="rgba(210,217,230,.95)" stroke="#fff"/>
+  </symbol>
+  <symbol id="i-trash-full" viewBox="0 0 64 64">
+    <path d="M17 13L27 3l8 6 9-5 5 11z" fill="#fff"/><path d="M22 13l9-7 5 8z" fill="#d9e2f2"/><path d="M38 14l7-9 3 9z" fill="#c4d1e8"/><use href="#i-trash-empty"/>
+    <path d="M21 30l9-6 8 7 6-3-3 26H23z" fill="#fff" opacity=".6"/>
+  </symbol>
+  <symbol id="i-hd" viewBox="0 0 48 48">
+    <path d="M9 9h30l5 22H4z" fill="#d6dae2"/><rect x="4" y="30" width="40" height="11" rx="3" fill="#9aa1ae"/><rect x="4" y="30" width="40" height="11" rx="3" fill="none" stroke="#fff" stroke-opacity=".5"/><circle cx="38" cy="35.5" r="1.6" fill="#5dff8a"/>
+    <text x="24" y="25" text-anchor="middle" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif" font-size="13" font-weight="800" fill="#7f8695">N</text>
+  </symbol>
+  <symbol id="i-folder" viewBox="0 0 48 48">
+    <path d="M4 13a4 4 0 0 1 4-4h9.5c1 0 2 .4 2.7 1.1L23 13h17a4 4 0 0 1 4 4v18a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#3f9fe8"/>
+    <path d="M4 19a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#7cc8ff"/><path d="M4 19a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v1H4z" fill="#fff" opacity=".35"/>
+  </symbol>
 </defs></svg>
+
+<!-- boot screen: once per session, click or press any key to skip -->
+<div id="bootScreen" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-mark"/></svg><div class="boot-bar"><i></i></div></div>
 
 <main id="desktop">
 
   <!-- wallpaper (swapped by the wallpaper picker) -->
   <div class="wallpaper" id="wallpaper" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true" hidden></canvas>
+  <canvas id="sceneFx" aria-hidden="true" hidden></canvas>
 
   <!-- menu bar -->
   <header class="menubar" id="menubar">
     <div class="mb-left">
-      <button class="mb-brand" id="brandBtn" data-open="about" aria-label="Open About Nicholas Ong">
-        <svg class="gi gi-logo" aria-hidden="true"><use href="#i-mark"/></svg><strong>Nikko&nbsp;Ong</strong>
-      </button>
       <div class="menu-wrap" data-menu>
-        <button class="mb-item" aria-haspopup="true" aria-expanded="false">Desktop</button>
+        <button class="mb-brand" id="brandBtn" aria-haspopup="true" aria-expanded="false" aria-label="System menu"><svg class="gi gi-logo" aria-hidden="true"><use href="#i-mark"/></svg></button>
+        <div class="dropdown" role="menu" hidden>
+          <button class="menu-item" role="menuitem" data-win="mac">About This Nikko</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-win="settings">System Settings…</button>
+          <button class="menu-item" role="menuitem" data-win="monitor">Force Quit…</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-act="saver">Start Screen Saver</button>
+          <button class="menu-item" role="menuitem" data-act="lock">Lock Screen</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-act="restart">Restart…</button>
+          <button class="menu-item" role="menuitem" data-act="shutdown">Shut Down…</button>
+        </div>
+      </div>
+      <div class="menu-wrap" data-menu>
+        <button class="mb-item mb-app" id="appMenuBtn" aria-haspopup="true" aria-expanded="false">Nikko Ong</button>
+        <div class="dropdown" role="menu" id="appMenu" hidden></div>
+      </div>
+      <div class="menu-wrap" data-menu>
+        <button class="mb-item" aria-haspopup="true" aria-expanded="false">Go</button>
         <div class="dropdown" role="menu" hidden>
           <button class="menu-item" role="menuitem" data-win="about">About <kbd class="mi-key">⌘1</kbd></button>
           <button class="menu-item" role="menuitem" data-win="experience">Experience <kbd class="mi-key">⌘2</kbd></button>
@@ -174,6 +291,21 @@
           <button class="menu-item" role="menuitem" data-win="writing">Writing <kbd class="mi-key">⌘5</kbd></button>
           <button class="menu-item" role="menuitem" data-win="activity">Feed <kbd class="mi-key">⌘6</kbd></button>
           <button class="menu-item" role="menuitem" data-win="notes">Notes <kbd class="mi-key">⌘7</kbd></button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-act="launchpad">All Apps <kbd class="mi-key">F4</kbd></button>
+        </div>
+      </div>
+      <div class="menu-wrap hide-sm" data-menu>
+        <button class="mb-item" aria-haspopup="true" aria-expanded="false">View</button>
+        <div class="dropdown" role="menu" hidden>
+          <button class="menu-item" role="menuitem" data-act="appearance">Toggle Dark Mode</button>
+          <button class="menu-item" role="menuitem" data-act="wallpaper">Change Wallpaper…</button>
+          <button class="menu-item" role="menuitem" data-act="widgets">Edit Widgets…</button>
+          <button class="menu-item" role="menuitem" data-act="sticky">New Sticky Note</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-act="cleanup">Clean Up Desktop</button>
+          <button class="menu-item" role="menuitem" data-act="mission">Mission Control <kbd class="mi-key">F3</kbd></button>
+          <button class="menu-item" role="menuitem" data-act="fullscreen">Enter Full Screen</button>
         </div>
       </div>
       <div class="menu-wrap hide-sm" data-menu>
@@ -187,41 +319,60 @@
           <button class="menu-item" role="menuitem" data-email>Email me <svg class="gi gi-r"><use href="#i-ext"/></svg></button>
         </div>
       </div>
+      <div class="menu-wrap hide-sm" data-menu>
+        <button class="mb-item" aria-haspopup="true" aria-expanded="false">Window</button>
+        <div class="dropdown" role="menu" id="windowMenu" hidden></div>
+      </div>
+      <div class="menu-wrap hide-sm" data-menu>
+        <button class="mb-item" aria-haspopup="true" aria-expanded="false">Help</button>
+        <div class="dropdown" role="menu" hidden>
+          <button class="menu-item" role="menuitem" data-act="spotlight">Search Everything <kbd class="mi-key">⌘K</kbd></button>
+          <button class="menu-item" role="menuitem" data-act="help">How to Use This Computer</button>
+          <div class="menu-sep"></div>
+          <button class="menu-item" role="menuitem" data-win="secrets">Secrets <span class="mi-key" id="secretCount"></span></button>
+        </div>
+      </div>
     </div>
     <div class="mb-right">
-      <button class="status-item" id="popTrigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Writing feed panel">
+      <button class="status-item hide-sm" id="popTrigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Writing feed panel" data-tip="Essays">
         <svg class="gi gi-accent"><use href="#i-pulse"/></svg>
       </button>
-      <button class="status-item" id="wpTrigger" aria-haspopup="dialog" aria-expanded="false" aria-label="Change wallpaper" data-tip="Wallpaper">
-        <svg class="gi"><use href="#i-image"/></svg>
-      </button>
-      <button class="status-item" id="appearanceToggle" aria-label="Toggle appearance" aria-pressed="false">
-        <svg class="gi ap-sun" hidden><use href="#i-sun"/></svg>
-        <svg class="gi ap-moon"><use href="#i-moon"/></svg>
-      </button>
-      <span class="clock tnum" id="clock">Mon 24 Aug 09:41</span>
+      <button class="status-item batt" id="battery" aria-label="Ice battery" data-act="battery"><span class="batt-pct tnum" id="battPct"></span><span class="batt-shell"><i id="battFill"></i></span></button>
+      <button class="status-item hide-sm" id="wifiBtn" aria-label="Wi-Fi" data-act="cc" data-tip="Wi-Fi: The Hive"><svg class="gi"><use href="#i-wifi"/></svg></button>
+      <button class="status-item" id="spotBtn" aria-label="Spotlight search" data-act="spotlight" data-tip="Spotlight ⌘K"><svg class="gi"><use href="#i-search"/></svg></button>
+      <button class="status-item" id="ccBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="Control Center" data-act="cc"><svg class="gi"><use href="#i-cc"/></svg></button>
+      <button class="clock tnum" id="clock" data-act="nc" aria-label="Notification Center">Mon Aug 24 9:41 AM</button>
     </div>
   </header>
 
-  <!-- desktop icons -->
-  <div class="desk-icons">
-    <a class="desk-icon" href="https://github.com/nikkoong" target="_blank" rel="noopener" title="github.com/nikkoong">
-      <svg viewBox="0 0 48 48"><use href="#i-github48"/></svg>
-      <span class="desk-label">GitHub</span>
+  <!-- widgets (built by widgets.js) + phone home screen (built by os.js) -->
+  <div class="widgets" id="widgets" aria-label="Widgets"></div>
+  <div class="home" id="home" aria-label="Home screen"></div>
+
+  <!-- desktop icons: drag to rearrange -->
+  <div class="desk-icons" id="deskIcons">
+    <button class="desk-icon" data-act="finder-home" data-icon="hd">
+      <svg viewBox="0 0 48 48"><use href="#i-hd"/></svg><span class="desk-label">Macintosh Nikko</span>
+    </button>
+    <a class="desk-icon" data-icon="github" href="https://github.com/nikkoong" target="_blank" rel="noopener" title="github.com/nikkoong">
+      <svg viewBox="0 0 48 48"><use href="#i-github48"/></svg><span class="desk-label">GitHub</span>
     </a>
-    <a class="desk-icon" href="https://www.linkedin.com/in/ong-nicholas/" target="_blank" rel="noopener" title="linkedin.com/in/ong-nicholas">
-      <svg viewBox="0 0 48 48"><use href="#i-linkedin48"/></svg>
-      <span class="desk-label">LinkedIn</span>
+    <a class="desk-icon" data-icon="linkedin" href="https://www.linkedin.com/in/ong-nicholas/" target="_blank" rel="noopener" title="linkedin.com/in/ong-nicholas">
+      <svg viewBox="0 0 48 48"><use href="#i-linkedin48"/></svg><span class="desk-label">LinkedIn</span>
     </a>
-    <a class="desk-icon hide-sm" href="https://nikkoong.substack.com/" target="_blank" rel="noopener" title="nikkoong.substack.com">
-      <svg viewBox="0 0 48 48"><use href="#i-substack48"/></svg>
-      <span class="desk-label">Substack</span>
+    <a class="desk-icon" data-icon="substack" href="https://nikkoong.substack.com/" target="_blank" rel="noopener" title="nikkoong.substack.com">
+      <svg viewBox="0 0 48 48"><use href="#i-substack48"/></svg><span class="desk-label">Substack</span>
     </a>
-    <a class="desk-icon hide-sm" href="https://nikkoong.gumroad.com/" target="_blank" rel="noopener" title="nikkoong.gumroad.com">
-      <svg viewBox="0 0 48 48"><use href="#i-gumroad48"/></svg>
-      <span class="desk-label">Gumroad</span>
+    <a class="desk-icon" data-icon="gumroad" href="https://nikkoong.gumroad.com/" target="_blank" rel="noopener" title="nikkoong.gumroad.com">
+      <svg viewBox="0 0 48 48"><use href="#i-gumroad48"/></svg><span class="desk-label">Gumroad</span>
     </a>
+    <button class="desk-icon" data-act="donotopen" data-icon="donotopen">
+      <svg viewBox="0 0 48 48"><use href="#i-folder"/></svg><span class="desk-label">Do Not Open</span>
+    </button>
   </div>
+  <div id="stickies"></div>
+  <div class="marquee" id="marquee" hidden></div>
+  <div class="tile-ghost" id="tileGhost" hidden></div>
 
   <!-- ══ About ══ -->
   <section class="window" id="win-about" role="dialog" aria-modal="false" aria-label="About Nicholas Ong" hidden tabindex="-1" style="--fw:430px" data-auto>
@@ -548,7 +699,7 @@
   </section>
 
   <!-- ══ Notes ══ -->
-  <section class="window" id="win-notes" role="dialog" aria-modal="false" aria-label="Notes" hidden tabindex="-1" style="--fw:480px;--fh:520px">
+  <section class="window" id="win-notes" role="dialog" aria-modal="false" aria-label="Notes" hidden tabindex="-1" style="--fw:640px;--fh:480px">
     <header class="win-titlebar" data-drag>
       <div class="traffic">
         <button class="tl tl-close" data-close aria-label="Close window"></button>
@@ -559,8 +710,233 @@
       <div class="win-spacer"></div>
     </header>
     <div class="win-body notes-body">
-      <div class="notes-content" id="notesContent" contenteditable="true" spellcheck="false" aria-label="Editable notes"></div>
+      <nav class="side notes-side" id="notesList" aria-label="Notes list"></nav>
+      <div class="notes-content" id="notesContent" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable note"></div>
     </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Finder ══ -->
+  <section class="window" id="win-finder" role="dialog" aria-modal="false" aria-label="Finder" hidden tabindex="-1" style="--fw:720px;--fh:440px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Finder</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body split">
+      <nav class="side" id="fSide" aria-label="Finder locations"></nav>
+      <div class="pane">
+        <div class="toolbar">
+          <button class="tb" id="fBack" aria-label="Back"><svg class="gi"><use href="#i-back"/></svg></button><button class="tb" id="fFwd" aria-label="Forward"><svg class="gi"><use href="#i-fwd"/></svg></button>
+          <b id="fTitle">nikko</b><span class="flex-sp"></span>
+          <button class="btn-sub" id="fEmpty" hidden>Empty</button>
+          <button class="tb" id="fGrid" aria-label="Icon view" aria-pressed="true"><svg class="gi"><use href="#i-grid"/></svg></button><button class="tb" id="fList" aria-label="List view" aria-pressed="false"><svg class="gi"><use href="#i-list"/></svg></button>
+        </div>
+        <div class="f-items" id="fItems" role="listbox" aria-label="Files"></div>
+        <div class="f-status" id="fStatus"></div>
+      </div>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Terminal ══ -->
+  <section class="window" id="win-terminal" role="dialog" aria-modal="false" aria-label="Terminal" hidden tabindex="-1" style="--fw:640px;--fh:400px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">nikko — zsh</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body term" id="term">
+      <div class="term-out" id="termOut" role="log" aria-label="Terminal output"></div>
+      <label class="term-line" id="termLine"><span id="termPrompt"></span><input id="termIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal input"></label>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Safari ══ -->
+  <section class="window" id="win-safari" role="dialog" aria-modal="false" aria-label="Safari" hidden tabindex="-1" style="--fw:940px;--fh:580px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Safari</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body">
+      <div class="toolbar">
+        <button class="tb" id="sBack" aria-label="Back"><svg class="gi"><use href="#i-back"/></svg></button><button class="tb" id="sFwd" aria-label="Forward"><svg class="gi"><use href="#i-fwd"/></svg></button>
+        <div class="url-bar" id="sUrl">Favorites</div>
+        <button class="tb" id="sReload" aria-label="Reload"><svg class="gi"><use href="#i-reload"/></svg></button>
+        <a class="tb" id="sOut" target="_blank" rel="noopener" aria-label="Open in a new tab" hidden><svg class="gi"><use href="#i-ext"/></svg></a>
+      </div>
+      <div class="s-view" id="sView"></div>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Calendar ══ -->
+  <section class="window" id="win-calendar" role="dialog" aria-modal="false" aria-label="Calendar" hidden tabindex="-1" style="--fw:760px;--fh:500px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Calendar</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body">
+      <div class="toolbar">
+        <b id="calTitle"></b><span class="flex-sp"></span>
+        <button class="tb" id="calPrev" aria-label="Previous month"><svg class="gi"><use href="#i-back"/></svg></button><button class="btn-sub" id="calToday">Today</button><button class="tb" id="calNext" aria-label="Next month"><svg class="gi"><use href="#i-fwd"/></svg></button>
+      </div>
+      <form class="cal-nl" id="calForm">
+        <input id="calInput" autocomplete="off" spellcheck="false" placeholder="Try: coffee with Nikko next Tuesday at 3pm for 45 min at Bryant Park" aria-label="Describe an event in plain English">
+        <button class="btn-primary">Add</button>
+      </form>
+      <div class="cal-parse" id="calParse" aria-live="polite"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <p class="cal-foot">No AI, just a deterministic parser, like the <a class="link" href="https://chromewebstore.google.com/detail/google-calendar-natural-l/dpefadnnccbgjhgnnjilfgefcoallmji" target="_blank" rel="noopener">Chrome extension</a> it's modeled on. Events stay in this browser.</p>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Music ══ -->
+  <section class="window" id="win-music" role="dialog" aria-modal="false" aria-label="Music" hidden tabindex="-1" style="--fw:620px;--fh:420px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Music</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body music">
+      <div class="mu-top">
+        <div class="mu-art" id="muArt"></div>
+        <div class="mu-now"><b id="muTitle"></b><span class="muted" id="muBy"></span><canvas id="muViz" width="640" height="112" aria-hidden="true"></canvas>
+          <div class="mu-ctl"><button class="tb flip" id="muPrev" aria-label="Previous track"><svg class="gi"><use href="#i-next"/></svg></button><button class="mu-play" id="muPlay" aria-label="Play"><svg class="gi"><use href="#i-play"/></svg></button><button class="tb" id="muNext" aria-label="Next track"><svg class="gi"><use href="#i-next"/></svg></button><svg class="gi"><use href="#i-vol"/></svg><input type="range" id="muVol" min="0" max="100" aria-label="Volume"></div></div>
+      </div>
+      <ol class="mu-list" id="muList"></ol>
+      <p class="cal-foot">Every sound is synthesized live with Web Audio. No recordings. Curious how? <a class="link" href="bagpipe-explainer.html" target="_blank" rel="noopener">How a bagpipe works</a></p>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ New Message ══ -->
+  <section class="window" id="win-mail" role="dialog" aria-modal="false" aria-label="Mail" hidden tabindex="-1" style="--fw:560px;--fh:430px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">New Message</div>
+      <div class="win-spacer"></div>
+    </header>
+    <form class="win-body mail" id="mailForm">
+      <div class="mail-row"><span>To:</span><b class="mail-chip">Nikko Ong</b></div>
+      <label class="mail-row"><span>Subject:</span><input id="mailSubj" autocomplete="off" aria-label="Subject"></label>
+      <div class="mail-row mail-tpl"><span>Start with:</span><button type="button" class="btn-sub" data-tpl="role">A role</button><button type="button" class="btn-sub" data-tpl="collab">A project</button><button type="button" class="btn-sub" data-tpl="cabbage">Cabbages</button></div>
+      <textarea id="mailBody" aria-label="Message" placeholder="Say hi…"></textarea>
+      <div class="mail-foot"><span class="muted tiny" id="mailMsg">Send opens your own mail app with this draft.</span><span class="flex-sp"></span><a class="btn-sub" id="mailGmail" target="_blank" rel="noopener">Use Gmail</a><button class="btn-primary">Send</button></div>
+    </form>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Calculator ══ -->
+  <section class="window" id="win-calculator" role="dialog" aria-modal="false" aria-label="Calculator" hidden tabindex="-1" style="--fw:248px" data-auto>
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Calculator</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body calc"><output class="calc-out tnum" id="calcOut">0</output><div class="calc-sub" id="calcSub"></div><div class="calc-keys" id="calcKeys"></div></div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Activity Monitor ══ -->
+  <section class="window" id="win-monitor" role="dialog" aria-modal="false" aria-label="Activity Monitor" hidden tabindex="-1" style="--fw:640px;--fh:420px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Activity Monitor</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body">
+      <div class="toolbar"><button class="btn-sub" id="monQuit" disabled>Quit Process</button><span class="flex-sp"></span><span class="muted tiny" id="monMsg">Everything currently running on Nikko</span></div>
+      <div class="mon-scroll"><table class="mon"><thead><tr><th>Process Name</th><th>% CPU</th><th>Memory</th><th>User</th></tr></thead><tbody id="monBody"></tbody></table></div>
+      <canvas class="mon-graph" id="monGraph" width="900" height="110" aria-hidden="true"></canvas>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ System Settings ══ -->
+  <section class="window" id="win-settings" role="dialog" aria-modal="false" aria-label="System Settings" hidden tabindex="-1" style="--fw:700px;--fh:470px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">System Settings</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body split"><nav class="side" id="setSide" aria-label="Settings sections"></nav><div class="pane set-pane" id="setPane"></div></div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ About This Nikko ══ -->
+  <section class="window" id="win-mac" role="dialog" aria-modal="false" aria-label="About This Nikko" hidden tabindex="-1" style="--fw:310px" data-auto>
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">About This Nikko</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body mac-body">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><use href="#i-app-mac"/></svg>
+      <h2>MacBook Nikko</h2><p class="muted">NYC, 2026</p>
+      <dl><dt>Chip</dt><dd>McGill B.Eng, mechanical</dd><dt>Memory</dt><dd>9+ years, unified</dd><dt>Startup disk</dt><dd>Macintosh Nikko</dd><dt>Cooling</dt><dd>Phase-change (ice)</dd><dt>Patents</dt><dd>5</dd><dt>System</dt><dd>nikkOS <span id="macVer">26</span> “Cabbage”</dd><dt>Uptime</dt><dd class="tnum" id="macUp">0:00</dd></dl>
+      <button class="btn-sub" data-open="experience">More Info…</button>
+      <p class="muted tiny">Not affiliated with any fruit.</p>
+    </div>
+    <div class="resizer" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══ Secrets ══ -->
+  <section class="window" id="win-secrets" role="dialog" aria-modal="false" aria-label="Secrets" hidden tabindex="-1" style="--fw:520px;--fh:470px">
+    <header class="win-titlebar" data-drag>
+      <div class="traffic">
+        <button class="tl tl-close" data-close aria-label="Close window"></button>
+        <button class="tl tl-min" data-min aria-label="Minimize window"></button>
+        <button class="tl tl-zoom" data-zoom aria-label="Zoom window"></button>
+      </div>
+      <div class="win-title">Secrets</div>
+      <div class="win-spacer"></div>
+    </header>
+    <div class="win-body sec-body"><div class="sec-head"><b id="secHead"></b><div class="sec-bar"><i id="secBar"></i></div></div><ul class="sec-list" id="secList"></ul></div>
     <div class="resizer" aria-hidden="true"></div>
   </section>
 
@@ -604,30 +980,68 @@
     </div>
   </div>
 
-  <!-- ══ Wallpaper picker ══ -->
-  <div class="popover wp-pop" id="wpPanel" role="dialog" aria-modal="false" aria-label="Choose wallpaper" hidden>
-    <div class="pop-notch"></div>
-    <div class="pop-inner">
-      <div class="email-l">Wallpaper</div>
-      <div class="wp-grid" id="wpGrid"></div>
+  <!-- ══ Control Center ══ -->
+  <div class="popover cc" id="ccPanel" role="dialog" aria-modal="false" aria-label="Control Center" hidden>
+    <div class="cc-grid">
+      <div class="cc-tile cc-conn">
+        <button class="cc-row" data-toggle="wifi" aria-pressed="true"><i><svg class="gi"><use href="#i-wifi"/></svg></i><span><b>Wi-Fi</b><small>The Hive</small></span></button>
+        <button class="cc-row" data-toggle="bt" aria-pressed="true"><i><svg class="gi"><use href="#i-bt"/></svg></i><span><b>Bluetooth</b><small>Bagpipes</small></span></button>
+        <button class="cc-row" data-toggle="bee" aria-pressed="true"><i>🐝</i><span><b>BeeDrop</b><small>One bee</small></span></button>
+      </div>
+      <button class="cc-tile cc-row" data-toggle="focus" aria-pressed="false"><i><svg class="gi"><use href="#i-focus"/></svg></i><span><b>Focus</b><small>Off</small></span></button>
+      <button class="cc-tile cc-row" id="appearanceToggle" aria-label="Toggle light appearance" aria-pressed="false"><i><svg class="gi ap-sun" hidden><use href="#i-sun"/></svg><svg class="gi ap-moon"><use href="#i-moon"/></svg></i><span><b>Appearance</b><small id="apLabel"></small></span></button>
+      <label class="cc-tile cc-slide"><b>Display</b><span class="cc-range"><svg class="gi"><use href="#i-sun"/></svg><input type="range" id="ccBright" min="35" max="100" value="100"></span></label>
+      <label class="cc-tile cc-slide"><b>Sound</b><span class="cc-range"><svg class="gi"><use href="#i-vol"/></svg><input type="range" id="ccVol" min="0" max="100"></span></label>
+      <div class="cc-tile cc-music"><span class="mu-art" id="ccArt"></span><span class="cc-mt"><b id="ccTitle"></b><small id="ccBy"></small></span><button class="tb" id="ccPlay" aria-label="Play"><svg class="gi"><use href="#i-play"/></svg></button><button class="tb" id="ccNext" aria-label="Next track"><svg class="gi"><use href="#i-next"/></svg></button></div>
+      <button class="cc-tile cc-row" data-act="saver"><i><svg class="gi"><use href="#i-saver"/></svg></i><span><b>Screen Saver</b></span></button>
+      <button class="cc-tile cc-row" data-act="wallpaper"><i><svg class="gi"><use href="#i-image"/></svg></i><span><b>Wallpaper</b></span></button>
     </div>
   </div>
+
+  <!-- ══ Notification Center + toasts ══ -->
+  <aside class="nc" id="ncPanel" aria-label="Notification Center" hidden></aside>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
   <!-- dock -->
   <nav class="dock" id="dock" aria-label="Dock">
     <ul class="dock-list">
+      <li><button class="dock-item" data-win="finder" data-tip="Finder" aria-label="Finder"><svg class="dock-ic di-app"><use href="#i-app-finder"/></svg></button></li>
+      <li><button class="dock-item" id="dockLaunchpad" data-act="launchpad" data-tip="Launchpad" aria-label="Launchpad"><svg class="dock-ic di-app"><use href="#i-app-launchpad"/></svg></button></li>
       <li><button class="dock-item" data-win="about" data-tip="About" aria-label="About Nicholas Ong"><svg class="dock-ic di-app"><use href="#i-app-about"/></svg></button></li>
       <li><button class="dock-item" data-win="experience" data-tip="Experience" aria-label="Experience"><svg class="dock-ic di-app"><use href="#i-app-exp"/></svg></button></li>
       <li><button class="dock-item" data-win="projects" data-tip="Projects" aria-label="Projects"><svg class="dock-ic di-app"><use href="#i-app-proj"/></svg></button></li>
-      <li><button class="dock-item" data-win="skills" data-tip="Skills" aria-label="Skills"><svg class="dock-ic di-app"><use href="#i-app-skills"/></svg></button></li>
-      <li><button class="dock-item" data-win="writing" data-tip="Writing" aria-label="Writing"><svg class="dock-ic di-app"><use href="#i-app-writing"/></svg></button></li>
-      <li><button class="dock-item" data-win="activity" data-tip="Feed" aria-label="Writing feed"><svg class="dock-ic di-app"><use href="#i-app-activity"/></svg></button></li>
-      <li><button class="dock-item" data-win="notes" data-tip="Notes" aria-label="Notes"><svg class="dock-ic di-app"><use href="#i-app-notes"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="skills" data-tip="Skills" aria-label="Skills"><svg class="dock-ic di-app"><use href="#i-app-skills"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="writing" data-tip="Writing" aria-label="Writing"><svg class="dock-ic di-app"><use href="#i-app-writing"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="activity" data-tip="Feed" aria-label="Writing feed"><svg class="dock-ic di-app"><use href="#i-app-activity"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="notes" data-tip="Notes" aria-label="Notes"><svg class="dock-ic di-app"><use href="#i-app-notes"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="mail" data-tip="Mail" aria-label="Mail"><svg class="dock-ic di-app"><use href="#i-app-mail"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="calendar" data-tip="Calendar" aria-label="Calendar"><span class="dock-ic di-app cal-ic" aria-hidden="true"><small></small><b></b></span></button></li>
+      <li><button class="dock-item dk-md" data-win="music" data-tip="Music" aria-label="Music"><svg class="dock-ic di-app"><use href="#i-app-music"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="safari" data-tip="Safari" aria-label="Safari"><svg class="dock-ic di-app"><use href="#i-app-safari"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="terminal" data-tip="Terminal" aria-label="Terminal"><svg class="dock-ic di-app"><use href="#i-app-terminal"/></svg></button></li>
+      <li><button class="dock-item dk-md" data-win="settings" data-tip="System Settings" aria-label="System Settings"><svg class="dock-ic di-app"><use href="#i-app-settings"/></svg></button></li>
       <li class="dock-div" role="presentation"></li>
-      <li><a class="dock-item" href="https://github.com/nikkoong" target="_blank" rel="noopener" data-tip="GitHub" aria-label="GitHub profile"><svg class="dock-ic di-app"><use href="#i-github48"/></svg></a></li>
-      <li><a class="dock-item" href="https://www.linkedin.com/in/ong-nicholas/" target="_blank" rel="noopener" data-tip="LinkedIn" aria-label="LinkedIn profile"><svg class="dock-ic di-app"><use href="#i-linkedin48"/></svg></a></li>
+      <li><a class="dock-item dk-lg" href="https://github.com/nikkoong" target="_blank" rel="noopener" data-tip="GitHub" aria-label="GitHub profile"><svg class="dock-ic di-app"><use href="#i-github48"/></svg></a></li>
+      <li><a class="dock-item dk-lg" href="https://www.linkedin.com/in/ong-nicholas/" target="_blank" rel="noopener" data-tip="LinkedIn" aria-label="LinkedIn profile"><svg class="dock-ic di-app"><use href="#i-linkedin48"/></svg></a></li>
+      <li><button class="dock-item" id="dockTrash" data-act="trash" data-tip="Trash" aria-label="Trash"><svg class="dock-ic di-app di-trash"><use href="#i-trash-full"/></svg></button></li>
     </ul>
   </nav>
+
+  <!-- ══ Overlays ══ -->
+  <div class="spot" id="spot" role="dialog" aria-modal="true" aria-label="Spotlight" hidden>
+    <div class="spot-box">
+      <label class="spot-in"><svg class="gi"><use href="#i-search"/></svg><input id="spotIn" role="combobox" aria-expanded="true" aria-controls="spotList" autocomplete="off" spellcheck="false" placeholder="Search Nikko, or try “60 W”" aria-label="Spotlight search"></label>
+      <div class="spot-list" id="spotList" role="listbox"></div>
+    </div>
+  </div>
+  <div class="launchpad" id="launchpad" role="dialog" aria-modal="true" aria-label="Launchpad" hidden></div>
+  <div class="mission" id="mission" hidden><span>Mission Control</span></div>
+  <div class="ctx" id="ctx" role="menu" hidden></div>
+  <div class="ql" id="ql" role="dialog" aria-modal="true" aria-label="Quick Look" hidden></div>
+  <div class="alert-wrap" id="alertWrap" hidden><div class="alert" role="alertdialog" aria-modal="true" aria-labelledby="alT"><svg viewBox="0 0 24 24"><use href="#i-mark"/></svg><b id="alT"></b><p id="alP"></p><div id="alB"></div></div></div>
+  <div class="lock" id="lock" role="dialog" aria-modal="true" aria-label="Lock screen" hidden></div>
+  <div class="full" id="full" hidden></div>
+  <div class="dimmer" id="dimmer" aria-hidden="true"></div>
 
   <noscript>
     <div class="ns-card">
@@ -651,9 +1065,15 @@
 
 </main>
 
-<script src="assets/catalog.js?v=20261114"></script>
-<script src="assets/feed.js?v=20261114"></script>
-<script src="assets/notes.js?v=20261114"></script>
-<script src="app.js?v=20261114"></script>
+<script src="assets/catalog.js?v=20261223"></script>
+<script src="assets/feed.js?v=20261223"></script>
+<script src="assets/notes.js?v=20261223"></script>
+<script src="assets/desktop.js?v=20261223"></script>
+<script src="app.js?v=20261223"></script>
+<script src="scene.js?v=20261223"></script>
+<script src="os.js?v=20261223"></script>
+<script src="apps.js?v=20261223"></script>
+<script src="widgets.js?v=20261223"></script>
+<noscript><style>#bootScreen{display:none}</style></noscript>
 </body>
 </html>

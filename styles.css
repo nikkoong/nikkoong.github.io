@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════
-   Nicholas Ong — macOS desktop portfolio
+   Nicholas Ong — macOS desktop portfolio (core; shell + apps are in desktop.css)
    1 tokens (dark defaults · light overrides) · 2 base
    3 wallpaper · 4 menubar+menus · 5 desktop icons
    6 popover+widgets · 7 windows · 8 experience explorer
@@ -199,7 +199,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 a{color:inherit}
 input{font:inherit;color:inherit}
 svg.gi{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
-svg.gi-logo{border-radius:4.5px}
+svg.gi-logo{width:17px;height:17px;border-radius:4.5px;stroke:none}
 ::selection{background:var(--sel)}
 :focus{outline:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
@@ -219,10 +219,10 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
 .menubar{
   position:absolute;top:0;left:0;right:0;height:36px;z-index:500;
   display:flex;align-items:center;justify-content:space-between;padding:0 11px;font-size:13.5px;
-  background:var(--chrome-bg);backdrop-filter:blur(32px) saturate(175%);
-  -webkit-backdrop-filter:blur(32px) saturate(175%);
-  border-bottom:1px solid var(--chrome-line);
 }
+/* the blur sits on a pseudo-element so dropdowns inside the bar can blur too */
+.menubar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--chrome-bg);border-bottom:1px solid var(--chrome-line);
+  backdrop-filter:blur(32px) saturate(175%);-webkit-backdrop-filter:blur(32px) saturate(175%)}
 .mb-left,.mb-right{display:flex;align-items:center;gap:2px}
 .mb-brand{display:flex;align-items:center;gap:7px;padding:4px 10px;border-radius:7px}
 .mb-brand strong{font-weight:700;letter-spacing:.2px}
@@ -352,15 +352,13 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
 /* ── 7. Windows ── */
 .window{
   position:absolute;left:var(--x,80px);top:var(--y,70px);z-index:20;
-  width:var(--fw,560px);
+  width:var(--fw,560px);max-width:calc(100vw - 16px);
   animation:winIn .42s var(--ease);will-change:transform;
   border-radius:13px;box-shadow:var(--shadow-win);
 }
 .window.closing{animation:winOut .2s var(--ease) forwards;pointer-events:none}
 @keyframes winIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes winOut{to{opacity:0;transform:translateY(8px) scale(.96)}}
-.window.maximized{left:12px!important;top:44px!important;
-  --fw:calc(100vw - 24px)!important;--fh:calc(100vh - 148px)!important}
 
 .win-titlebar{position:relative;display:flex;align-items:center;height:38px;padding:0 13px;
   background:linear-gradient(180deg,var(--titlebar-a),var(--titlebar-b));
@@ -382,7 +380,8 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
 
 .win-body{height:var(--fh,480px);border:1px solid var(--pop-border);border-top:0;border-radius:0 0 13px 13px;
   overflow:hidden;background:var(--win-bg);display:flex;flex-direction:column}
-.window[data-auto] .win-body{height:auto;max-height:calc(100vh - 210px)}
+.window[data-auto] .win-body{height:auto;max-height:calc(100vh - 190px)}
+.skills-body{overflow-y:auto}
 
 .resizer{position:absolute;right:2px;bottom:2px;width:19px;height:19px;cursor:nwse-resize;z-index:5;touch-action:none}
 .resizer::before{content:"";position:absolute;right:4px;bottom:4px;width:9px;height:9px;
@@ -539,8 +538,7 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
   user-select:text;-webkit-user-select:text}
 #copyMsg{text-align:center;margin-top:10px;min-height:14px}
 
-/* wallpaper picker */
-.wp-pop{width:300px}
+/* wallpaper picker (System Settings) */
 .wp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .wp-thumb{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;cursor:pointer;
   border:2px solid transparent;padding:0;background-size:cover;background-position:center;
@@ -559,10 +557,11 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
 .feat-link{font-size:12.5px}
 
 /* ── 13. About ── */
-.about-body{height:auto;align-items:center;text-align:center;padding:24px 24px 22px;gap:9px;
+.about-body{height:auto;overflow-y:auto;align-items:center;text-align:center;padding:24px 24px 22px;gap:9px;
   user-select:text;-webkit-user-select:text}
 .di-big{width:76px;height:76px;border-radius:19px;display:grid;place-items:center;font-size:29px;font-weight:800;
   letter-spacing:.5px;color:#fff;box-shadow:var(--shadow-big);margin-bottom:4px}
+.about-body>*{flex:none}
 .about-body h2{margin:0;font-size:21px;font-weight:700}
 .ver{margin:0;font-size:12.5px;color:var(--text);font-weight:500}
 .about-body>.muted{margin:0;font-size:12px;line-height:1.5}
@@ -582,23 +581,24 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
 
 /* ── 14. Dock ── */
 .dock{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);z-index:600;
-  padding:8px 12px 13px;min-height:68px;
+  padding:8px 12px 13px;
   background:var(--dock-bg);backdrop-filter:blur(36px) saturate(185%);
   -webkit-backdrop-filter:blur(36px) saturate(185%);
   border:1px solid var(--dock-border);border-radius:22px;
   box-shadow:var(--shadow-dock)}
+.dock{--dk:min(var(--dock-want,50px),calc((100vw - 90px)/18 - 7px))}
 .dock-list{display:flex;align-items:flex-end;gap:8px;list-style:none;margin:0;padding:0}
 .dock-list li{display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.dock-div{width:1px;height:44px;background:var(--sep);margin:0 5px;align-self:center}
+.dock-div{width:1px;height:calc(var(--dk)*.86);background:var(--sep);margin:0 5px;align-self:center}
 /* Icons must grow UPWARD from the dock line: the icon is bottom-anchored inside
    its fixed-size .dock-item box, so magnification extends above the dock (like
    macOS). Default flex anchoring would overflow downward — "depressing". */
 .dock-item{--m:1;position:relative;display:flex;align-items:flex-end;justify-content:center;
-  width:50px;height:50px;transform-origin:50% 100%;will-change:transform}
-.dock-ic{--m:1;display:block;width:calc(50px*var(--m));height:calc(50px*var(--m));
+  width:var(--dk);height:var(--dk);transform-origin:50% 100%;will-change:transform}
+.dock-ic{--m:1;display:block;width:calc(var(--dk)*var(--m));height:calc(var(--dk)*var(--m));
   border-radius:23%;filter:drop-shadow(0 4px 8px var(--ds-dock));overflow:hidden;
   transition:width .13s var(--ease),height .13s var(--ease)}
-.dock-item::before{content:attr(data-tip);position:absolute;bottom:calc(50px*var(--m) + 12px);left:50%;
+.dock-item::before{content:attr(data-tip);position:absolute;bottom:calc(var(--dk)*var(--m) + 12px);left:50%;
   transform:translateX(-50%) scale(.92);background:var(--menu-bg);border:1px solid var(--pop-border);
   backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);
   color:var(--text);font-size:12px;padding:3px 10px;border-radius:7px;
@@ -636,17 +636,12 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
   .stats-row{grid-template-columns:repeat(3,minmax(74px,auto)) minmax(120px,1fr)}
   #win-experience{--fw:min(800px,calc(100vw - 48px))}
 }
-@media (max-width:740px){
+@media (max-width:739px){
   .hide-sm{display:none!important}
   .menubar{font-size:12.5px}
-  .desk-icons{top:44px;right:8px;gap:4px}
-  .desk-icon{width:84px}
-  .desk-icon svg{width:40px;height:40px}
   .dock{padding:7px 10px 12px;bottom:7px}
   .dock-list{gap:6px}
-  .dock-item{width:41px;height:41px}
-  .dock-ic{width:calc(41px*var(--m));height:calc(41px*var(--m))}
-  .dock-div{height:34px}
+  .dock{--dk:52px}
   .popover{width:min(340px,94vw)}
   .feat-body{flex-direction:column}
   .feat-side{width:auto;height:28%;border-right:0;border-bottom:1px solid var(--hair)}
@@ -655,10 +650,4 @@ kbd{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:.92em}
   .fact-grid{grid-template-columns:1fr}
   .proj-body,.writing-body{padding:12px}
 }
-@media (max-width:480px){
-  .clock{display:none}
-  .desk-icons{flex-direction:row;right:auto;left:8px;top:44px;flex-wrap:wrap;width:calc(100vw - 16px)}
-  .desk-label{display:none}
-  /* external links already live in the desk-icon row — keep the launcher on screen */
-  .dock-item[href],.dock-div{display:none}
-}
+
