@@ -1,206 +1,951 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>How a bagpipe works: a physics explainer</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Hold a Note Forever: how a bagpipe works</title>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="description" content="An interactive physics explainer: reeds, air columns and drones, ending in a playable model where you squeeze the bag and tune the drones by ear.">
+<meta name="description" content="An illustrated, playable explainer of the Great Highland bagpipe. Follow one breath through the bag, the reeds and the drones, then play a working model and weave a tartan from your tune.">
 <link rel="canonical" href="https://nikkoong.github.io/bagpipe-explainer.html">
 <meta property="og:type" content="article">
-<meta property="og:title" content="How a bagpipe works: a physics explainer">
-<meta property="og:description" content="Scroll the mechanism, then play a working physical model: bag pressure, reeds and air columns shape what you hear.">
+<meta property="og:title" content="How to Hold a Note Forever">
+<meta property="og:description" content="Follow one breath through a bagpipe, then play a working model of it.">
 <meta property="og:url" content="https://nikkoong.github.io/bagpipe-explainer.html">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<meta name="theme-color" content="#f3f5f2">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Condensed:ital,wght@0,400..700;1,400..700&family=Libre+Franklin:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap">
 <style>
-:root{--bg:#e9eeee;--fg:#18242a;--mut:#58686d;--card:#f8fafa;--ln:#c9d3d4;--ac:#7a3e8e;--ac2:#3b6b4c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#11171b;--fg:#e4eae9;--mut:#9aabab;--card:#1a2227;--ln:#2f3b41;--ac:#b57bcc;--ac2:#7fc29a}}
-:root[data-theme=dark]{--bg:#11171b;--fg:#e4eae9;--mut:#9aabab;--card:#1a2227;--ln:#2f3b41;--ac:#b57bcc;--ac2:#7fc29a}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 "IBM Plex Sans",system-ui,sans-serif}
-main{max-width:820px;margin:0 auto;padding:8px 16px 60px}
-h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.2}h1{font-size:2.3rem;margin:.6em 0 .3em}h2{font-size:1.4rem;margin:0 0 .5em}h3{font-size:1.05rem;margin:1.2em 0 .2em}
-section{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:18px 20px;margin:20px 0}
-p{max-width:68ch}.n{color:var(--ac)}
-.b,.t{font:inherit;font-size:14px;border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:18px;padding:5px 13px;margin:3px 3px 3px 0;cursor:pointer}
-.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}
-.box{background:var(--bg);border-radius:8px;padding:10px 14px;margin:10px 0}
-canvas{width:100%;height:auto;display:block;background:var(--bg);border-radius:8px}
-.r{display:grid;grid-template-columns:120px 1fr 130px;gap:8px;align-items:center;font-size:14px}.r output{text-align:right;color:var(--mut)}
-input[type=range]{width:100%;accent-color:var(--ac)}
-.w{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:5px 8px;border-bottom:1px solid var(--ln);text-align:right}td:first-child,th:first-child{text-align:left}
-svg .p{fill:var(--card);stroke:var(--fg);stroke-width:2;cursor:pointer}svg .p.sel{fill:var(--ac2)}svg{width:100%;max-width:520px;display:block;margin:auto}
-small{color:var(--mut)}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--card);z-index:10}
-.bagp{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--ln);display:grid;grid-template-columns:130px 1fr;gap:14px;align-items:center;padding:8px 0;margin-bottom:6px}
-#bagb{background:none;border:0;padding:0;cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}#bagb svg{width:130px;display:block;overflow:visible}#bg{transform-box:fill-box;transform-origin:center}#bg ellipse{fill:var(--ac)}
-.big{font:700 2.3rem/1.1 Bitter,Georgia,serif;color:var(--ac);background:var(--bg);display:inline-block;padding:2px 12px;border-radius:8px}
-.gz{display:flex;height:14px;border-radius:7px;overflow:hidden;position:relative;margin:8px 0 4px}.gz i{display:block;height:100%}.mk{position:absolute;top:0;width:4px;height:14px;background:var(--fg)}
-/* ---- site chrome: back to the portfolio ---- */
-html{-webkit-text-size-adjust:100%;touch-action:manipulation}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 0 2px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-.brand{display:inline-flex;align-items:center;gap:9px;color:var(--fg);text-decoration:none;font-size:14px;font-weight:600}
-.brand .logo{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:linear-gradient(150deg,#4da0ff,#1d63d8);color:#fff;font-weight:800;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--card);color:var(--fg);border-radius:99px;padding:7px 14px;font-size:13px;text-decoration:none}
-.back:hover{border-color:#0a84ff;color:#0a84ff}
-.foot{border-top:1px solid var(--ln);margin-top:36px;padding:16px 0 4px;text-align:center;font-size:13px;color:var(--mut)}
-.foot a{color:#0a84ff;text-decoration:none;font-weight:600}
-@media(max-width:560px){
-  h1{font-size:clamp(1.7rem,7.5vw,2.3rem)}
-  .bagp{grid-template-columns:92px 1fr;gap:10px}
-  #bagb svg{width:92px}
-  .big{font-size:1.55rem}
-  .r{grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
-  .r span{grid-column:1;grid-row:1}
-  .r output{grid-column:2;grid-row:1}
-  .r input{grid-column:1/3;grid-row:2}
-  .b,.t{padding:7px 14px}
-  section{padding:16px 14px}
-  .back{padding:7px 12px}
+/* Paper, ink and one tartan. Each pipe keeps its colour everywhere: words, waves, buttons, cloth. */
+:root{
+  color-scheme:light;
+  --paper:#f3f5f2; --sheet:#fbfcfa; --mist:#e3e9e5; --ink:#16211d; --soft:#52605a; --rule:#c8d1cb;
+  --chanter:#b3202e; --tenor1:#178a68; --tenor2:#a864a0; --bass:#2456a8; --air:#bd7407;
+  --display:"Libre Caslon Condensed","Bodoni 72","Times New Roman",serif;
+  --body:Newsreader,Georgia,"Times New Roman",serif;
+  --label:"Libre Franklin",-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --gut:clamp(18px,4.4vw,56px);
 }
-</style></head><body><main>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:var(--paper);scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 clamp(18px,1.05vw + 13px,21px)/1.6 var(--body);font-optical-sizing:auto;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3,p,figure,ol,ul,dl,dd{margin:0}
+h1,h2{font-family:var(--display);font-weight:500;letter-spacing:-.012em;text-wrap:balance}
+h2{font-size:clamp(42px,6vw,76px);line-height:.98}
+a{color:inherit;text-decoration-color:var(--chanter);text-underline-offset:.16em;text-decoration-thickness:1px}
+a:hover{color:var(--chanter)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:3px}
+canvas{display:block;width:100%;height:100%}
+sub{font-size:.7em;line-height:0}
+.c0{color:var(--chanter)}.c1{color:#0f7054}.c2{color:#8d4a86}.c3{color:var(--bass)}.ca{color:#935a04}
+b.c0,b.c1,b.c2,b.c3,b.ca{font-weight:600}
+.col{width:min(660px,100% - 2*var(--gut));margin-inline:auto}
+.wide{width:min(1180px,100% - 2*var(--gut));margin-inline:auto}
+.col>p+p{margin-top:1em}
+.part{padding-top:clamp(84px,12vw,168px)}
+.part h2+p{margin-top:1.15em}
+/* a strip of the cloth, used to open each part */
+.sett{display:block;width:92px;height:10px;margin-bottom:22px;background:
+  linear-gradient(90deg,var(--bass) 0 20%,#14201c 20% 26%,var(--tenor1) 26% 46%,var(--sheet) 46% 48%,var(--chanter) 48% 52%,var(--sheet) 52% 54%,var(--tenor1) 54% 74%,#14201c 74% 80%,var(--bass) 80%)}
+
+/* ── masthead ── */
+.top{position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) var(--gut) 12px;font:500 14px/1 var(--label)}
+.top a{text-decoration:none;display:inline-flex;align-items:center;gap:9px;min-height:40px}
+.brand{font-weight:650}
+.brand svg{width:26px;height:26px;display:block}
+
+/* ── opening ── */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);min-height:min(900px,calc(100svh - 68px));align-items:center;padding-left:var(--gut)}
+.hero h1{font-size:clamp(64px,9.8vw,158px);line-height:.86;letter-spacing:-.025em}
+.hero h1 em{font-weight:400;color:var(--chanter)}
+.dek{max-width:29em;margin-top:clamp(20px,2.4vw,34px);font-size:clamp(20px,1.55vw,25px);line-height:1.42;text-wrap:pretty}
+.by{margin-top:18px;font:500 14px/1.4 var(--label);color:var(--soft)}
+.stage{position:relative}
+.hero .stage{position:absolute;inset:-68px 0 0 42%;height:calc(100% + 68px);z-index:0}
+.hero>div:first-child{position:relative;z-index:2;padding-block:24px 48px}
+.go{display:inline-flex;align-items:center;gap:12px;min-height:56px;margin-top:30px;padding:0 26px 0 20px;background:var(--ink);color:#fff;font:600 17px/1 var(--label);border-radius:3px;transition:background .2s}
+.go:hover{background:var(--chanter)}
+.go svg{width:20px;height:20px;fill:currentColor}
+.hint{display:block;margin-top:12px;font:400 14px/1.4 var(--label);color:var(--soft)}
+.lead::first-letter{float:left;font:500 5.1em/.74 var(--display);padding:.075em .07em 0 0;color:var(--chanter)}
+
+/* ── follow the breath ── */
+.walk{position:relative;display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:0 clamp(20px,4vw,72px);padding-left:max(var(--gut),50% - 640px);margin-top:clamp(40px,6vw,80px)}
+.walk .stage{position:sticky;top:0;height:100vh;height:100svh;grid-column:2;grid-row:1;-webkit-mask:linear-gradient(90deg,transparent,#000 9%);mask:linear-gradient(90deg,transparent,#000 9%)}
+.steps{grid-column:1;grid-row:1;list-style:none;padding:0}
+.steps li{min-height:92svh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .45s}
+.steps li.on{opacity:1}
+.steps h3{font:500 clamp(30px,3vw,42px)/1.04 var(--display);margin-bottom:.4em;text-wrap:balance}
+
+/* ── figures ── */
+.fig{margin-top:clamp(34px,4.5vw,60px);border-top:2px solid var(--ink);padding-top:14px}
+.fig>header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 28px;margin-bottom:16px}
+.fig h3{font:650 17px/1.35 var(--label)}
+.fig header p,.fig figcaption,.note{font:400 14.5px/1.5 var(--label);color:var(--soft)}
+.fig figcaption{margin-top:14px;max-width:64em}
+.phase{color:var(--ink)!important;font-weight:500!important;min-height:1.5em}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:end}
+.ctl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:baseline;font:500 14.5px/1.4 var(--label)}
+.ctl output{text-align:right;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
+.ctl input{grid-column:1/-1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer;touch-action:pan-y;--c:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--c)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--c);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--c)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.bt{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 17px;border:1.5px solid var(--ink);border-radius:3px;font:600 15px/1.15 var(--label);transition:background .15s,color .15s}
+.bt:hover{background:var(--mist)}
+.bt[aria-pressed=true],.bt.on{background:var(--ink);color:#fff}
+.bt svg{width:15px;height:15px;fill:currentColor;flex:none}
+.bt i{width:11px;height:11px;border-radius:50%;background:var(--c);flex:none}
+.bt[aria-pressed=true] i{box-shadow:0 0 0 2px #fff}
+.big{font:500 clamp(46px,6vw,78px)/1 var(--display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em}
+
+.scale{list-style:none;padding:0;margin:0}
+.scale button{display:grid;grid-template-columns:92px 50px minmax(0,1fr) 74px;align-items:center;gap:10px;width:100%;min-height:46px;border-bottom:1px solid var(--rule);text-align:left;font:500 15.5px/1.2 var(--label);transition:background .15s}
+.scale button:hover{background:var(--mist)}
+.scale button.on{background:var(--chanter);color:#fff}
+.scale .ra,.scale .ce{font-variant-numeric:tabular-nums;font-weight:400}
+.scale .ce{text-align:right}
+.scale .tr{position:relative;height:100%;min-height:46px;background:linear-gradient(90deg,transparent calc(72% - .5px),currentColor 0 calc(72% + .5px),transparent 0)}
+.scale .tr::before,.scale .tr::after{content:"";position:absolute;top:50%}
+.scale .tr::before{height:3px;margin-top:-1.5px;background:var(--chanter);left:min(72%,var(--x));right:calc(100% - max(72%,var(--x)))}
+.scale .tr::after{left:var(--x);width:13px;height:13px;margin:-6.5px;border-radius:50%;background:var(--chanter)}
+.scale .on .tr::before,.scale .on .tr::after{background:#fff}
+.axis{display:grid;grid-template-columns:92px 50px minmax(0,1fr) 74px;gap:10px;font:400 13.5px/1.3 var(--label);color:var(--soft);padding-bottom:6px}
+.fig>header:has(.bt){flex-wrap:nowrap;align-items:center}
+.axis span{white-space:nowrap}
+.axis span:nth-child(3){text-align:right;padding-right:calc(28% + 8px)}
+.axis span:last-child{text-align:right}
+.hist svg{display:block;width:100%;max-width:470px;height:auto;overflow:visible}
+.hist text{font:500 13px var(--label);fill:var(--ink)}
+.hist .d{fill:var(--soft);font-weight:400}
+
+/* ── play it ── */
+.play{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(20px,3.4vw,56px);margin-top:clamp(28px,4vw,48px);align-items:start}
+.play .stage{height:min(860px,92svh);position:sticky;top:0}
+.panel{display:grid;gap:26px;padding-top:12px}
+.panel h3{font:650 15px/1.3 var(--label);margin-bottom:9px}
+.pads{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pads button{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;height:118px;padding:0 0 9px;border-radius:3px;background:var(--n);color:#fff;font:600 14px/1.05 var(--label);text-align:center;transition:transform .08s,box-shadow .08s;touch-action:none}
+.pads button small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.pads button.on{transform:translateY(5px);box-shadow:0 -5px 0 var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 26px}
+.blow{width:100%;justify-content:center;min-height:58px;touch-action:none;user-select:none;-webkit-user-select:none}
+.blow.on{background:var(--air);border-color:var(--air)}
+.say{min-height:3em}
+.cloth{margin-top:clamp(40px,6vw,72px)}
+.cloth .loom{height:176px;background:#d8d5c7;overflow:hidden}
+.cloth .btns{margin-top:14px;align-items:center}
+
+/* ── back matter ── */
+.back2{padding-bottom:40px}
+.back2 h2{font-size:clamp(32px,3.6vw,46px)}
+.back2 p,.back2 li{font-size:17px;line-height:1.58}
+.back2 ul{padding-left:1.1em;margin-top:.8em}
+.back2 li+li{margin-top:.55em}
+.back2 section+section{margin-top:52px}
+.foot{border-top:2px solid var(--ink);margin-top:72px;padding:18px var(--gut) 26px;display:flex;justify-content:space-between;font:500 14px/1.4 var(--label)}
+.foot a{min-height:40px;display:inline-flex;align-items:center}
+.hush{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:99px;background:var(--ink);color:#fff;font:600 15px/1 var(--label);box-shadow:0 6px 22px rgba(22,33,29,.28);transition:opacity .25s,transform .25s}
+.hush[hidden]{display:none}
+.hush svg{width:14px;height:14px;fill:currentColor}
+
+@media(max-width:900px){
+  .hero{display:block;min-height:0;padding:0 var(--gut)}
+  .hero .stage{position:relative;inset:auto;height:min(118vw,66svh);margin:-8px calc(-1*var(--gut)) 0}
+  .hero>div:first-child{padding-block:12px 0}
+  .hero h1{font-size:clamp(62px,19.5vw,132px)}
+  .two,.play{grid-template-columns:minmax(0,1fr)}
+  .play .stage{position:relative;height:min(120vw,64svh)}
+}
+@media(max-width:900px) and (orientation:portrait){
+  .walk{display:block;padding:0;margin-top:30px}
+  .walk .stage{-webkit-mask:none;mask:none;height:56svh;background:var(--paper);z-index:2;border-bottom:1px solid var(--rule)}
+  .steps{padding:0 var(--gut)}
+  .steps li{min-height:62svh;justify-content:flex-start;padding-top:7svh}
+}
+@media(max-width:560px){
+  .scale button,.axis{grid-template-columns:66px 38px minmax(0,1fr) 62px;gap:8px}
+  .scale button{font-size:15px}
+  .pads{gap:3px}
+  .pads button{height:104px;font-size:12.5px}
+  .grid2{grid-template-columns:minmax(0,1fr)}
+  .cloth .loom{height:140px}
+  .bt{flex:1 1 auto;justify-content:center;padding:0 13px}
+  .fig header .bt{flex:none}
+  .top .long{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
 <header class="top">
-  <a class="brand" href="/"><span class="logo" aria-hidden="true">N</span>Nikko Ong</a>
-  <a class="back" href="/">← Back to portfolio</a>
+  <a class="brand" href="/"><svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="6" fill="#16211d"/><path d="M8 19V7l10 12V7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="bevel"/></svg>Nikko Ong</a>
+  <a href="/">← Back to portfolio</a>
 </header>
-<h1>How a bagpipe actually works</h1>
-<p>A bag of air, four reeds and a few wooden tubes. Scroll through the mechanism, then play a working physical model at the bottom: bag pressure, reeds and air columns all shape what you hear.</p>
-<button class="b" id="go">🔊 Switch on sound</button>
 
-<section><h2><span class="n">1.</span> Music is vibrating air</h2>
-<p>Sound is a rapid back-and-forth wobble of air pressure. Something vibrates and shoves the air beside it, and that push travels outward as alternating squeezes and stretches of air at about 343 m/s. Your ear counts the wobbles.</p>
-<p><b>Pitch</b> is how many repeats happen per second (the frequency, in hertz); double the frequency and you hear one octave higher. <b>Loudness</b> is how big the pressure swings are. <b>Tone colour</b> is the shape of one repeat: any repeating shape is a stack of pure tones at f, 2f, 3f… called harmonics, and the mix decides whether it sounds mellow or reedy. A <em>note</em> is just a vibration that repeats steadily.</p>
-<p>An instrument needs three things: an energy source (the bag), something that turns that steady energy into vibration (the reed), and a resonator that chooses the frequency (the pipe). First, hear what the shape of a repeat does:</p>
-<canvas id="ct" width="800" height="140"></canvas><div data-rows="Tf"></div>
-<button class="t on" data-h="0">Pure tone</button><button class="t" data-h="1">Odd harmonics (cylinder pipe)</button><button class="t" data-h="2">All harmonics (cone pipe)</button><button class="b" id="tp">▶ Play tone</button></section>
+<main>
+<section class="hero">
+  <div>
+    <h1>How to Hold a Note <em>Forever</em></h1>
+    <p class="dek">A bagpipe never stops for breath. The piper has to. Everything clever about the instrument happens in between.</p>
+    <p class="by">By Nikko Ong. Illustrated, and playable with the sound on.</p>
+    <button class="go" id="strike"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><span>Strike up the pipes</span></button>
+    <span class="hint">Plays “Amazing Grace.” It is loud, as is correct.</span>
+  </div>
+  <div class="stage"><canvas id="cHero" role="img" aria-label="A Great Highland bagpipe: a tartan bag with a blowpipe, a chanter hanging down, and three drones rising behind"></canvas></div>
+</section>
 
-<section><h2><span class="n">2.</span> The parts</h2><p>Tap a part of the instrument.</p>
-<svg viewBox="0 0 520 330" role="img" aria-label="Bagpipe: bag, blowpipe, chanter, two tenor drones and a bass drone">
-<rect class="p" data-p="ten" x="262" y="75" width="12" height="92" rx="4"/><rect class="p" data-p="ten" x="286" y="75" width="12" height="92" rx="4"/><rect class="p" data-p="bass" x="318" y="5" width="14" height="162" rx="4"/>
-<rect class="p" data-p="chan" x="243" y="270" width="16" height="56" rx="4"/><g fill="var(--fg)"><circle cx="251" cy="282" r="2.5"/><circle cx="251" cy="292" r="2.5"/><circle cx="251" cy="302" r="2.5"/><circle cx="251" cy="312" r="2.5"/></g>
-<rect class="p" data-p="blow" x="0" y="0" width="14" height="100" rx="7" transform="translate(100 95) rotate(-28)"/>
-<g fill="transparent"><rect data-p="ten" x="246" y="65" width="56" height="130" rx="10"/><rect data-p="bass" x="303" y="0" width="52" height="178" rx="10"/><rect data-p="chan" x="221" y="262" width="60" height="72" rx="10"/><rect data-p="blow" transform="translate(100 95) rotate(-28)" x="-14" y="-14" width="42" height="128" rx="12"/></g>
-<ellipse class="p" data-p="bag" cx="250" cy="215" rx="120" ry="62"/></svg>
-<div class="box" id="info">Each of the four pipes has its own reed. The bag feeds all of them from one shared supply of air.</div></section>
+<section class="col" style="padding-top:clamp(40px,6vw,84px)">
+  <p class="lead">Sing a long note and you will eventually run out of it. So will a flutist. So will an oboist, more slowly and with a redder face. A piper starts a note, breathes in, breathes out, breathes in again, and the note goes on as if nothing had happened.</p>
+  <p>The trick is storage. A bagpipe puts a reservoir between the breath and the sound, and that one decision explains almost everything else about it: why it cannot play softly, why it cannot rest, why its tunes glitter with tiny flicked notes, and why four separate pipes have to agree before any of it sounds good.</p>
+  <p>To see how, follow the air.</p>
+</section>
 
-<section><h2><span class="n">3.</span> What a reed does</h2>
-<p>A reed is a thin, springy blade of cane. Like a ruler pinned to a desk it has stiffness and mass, so on its own it bounces at a natural rate. In a bagpipe it sits in a stream of air from the bag:</p>
-<ol><li>Air pushed by the bag rushes through the narrow gap between the reed and its seat.</li><li>The bag’s pressure outside the reed is higher than the pressure inside the pipe. That difference, helped by the low pressure of fast-moving air in the gap (Bernoulli), presses the blade toward its seat, so the reed is blown shut.</li><li>Once shut, the flow stops, the suction disappears, and the cane’s springiness flings it open again.</li><li>Air rushes through, and the cycle repeats hundreds of times a second.</li></ol>
-<p>Each opening lets a puff of air into the pipe, so the reed turns a steady push into a train of pressure pulses. It is a valve, not a string. The drones use a single cane tongue cut into a small tube, which it closes against; the chanter’s double reed has two blades that close against each other. A train of sharp puffs contains many harmonics, and the pipe reinforces only the ones that match its resonances. The pipe’s returning echoes also tell the reed when to open, so the air column, not the reed, sets the pitch. Push harder and the reed stays shut for longer, so the puffs sharpen and the tone brightens.</p>
-<canvas id="cd" width="800" height="190"></canvas></section>
+<section class="walk" aria-label="Following one breath through the bagpipe">
+  <div class="stage"><canvas id="cWalk" role="img" aria-label="The bagpipe in cutaway, moving in close on whichever part the text describes"></canvas></div>
+  <ol class="steps">
+    <li data-cam="all"><h3>Five pipes, one bag</h3><p>Air goes in through the <b class="ca">blowpipe</b>. The <b class="c0">chanter</b> plays the tune. Three <b>drones</b>, two <span class="c1">ten</span><span class="c2">ors</span> and a <b class="c3">bass</b>, hold a single unbroken A underneath it.</p></li>
+    <li data-cam="blow"><h3>Breath arrives in gulps</h3><p>The piper blows, stops, and inhales. At the foot of the blowpipe a flap swings open for each breath and falls shut after it. Air can get in. It cannot come back out the way it came. A bag holds about nine litres, and four reeds can drain it in roughly ten seconds.</p></li>
+    <li data-cam="bag"><h3>The arm irons them flat</h3><p>While the lungs refill, the left arm leans on the bag to keep the pressure up. When engineers at Carnegie Mellon put a gauge on an experienced piper, the pressure stayed between 6.2 and 7.6 kilopascals, about the push of a column of water as tall as a kitchen table. Watch the two lines. The <b class="ca">breath</b> comes and goes. The <b>pressure</b> barely notices.</p></li>
+    <li data-cam="drones"><h3>Three reeds you never see</h3><p>Every pipe begins with a reed, sealed inside its stock where no lips can touch it. Each drone has a simple one: a tube with a single springy tongue cut into its side. The bag pushes the tongue closed, the tongue springs back, and the air passes in puffs. The colour in each pipe is its pressure, swinging from <b class="ca">high</b> to <b class="c3">low</b>.</p></li>
+    <li data-cam="chanter"><h3>And one that sets the terms</h3><p>The <b class="c0">chanter</b> reed is double, two blades of cane facing each other like the mouth of an oboe reed. It usually needs the hardest push of the four, so it decides how hard the piper must work. Everything else gets adjusted to suit it.</p></li>
+    <li data-cam="sound"><h3>Now it cannot stop</h3><p>With the bag full and four reeds going, there is no way to tongue a note, no way to pause between two, and very little way to play one louder than another. The bagpipe has exactly one volume. Its players will tell you which.</p></li>
+  </ol>
+</section>
 
-<section><h2><span class="n">4.</span> The bag and the reed: a pressure valve</h2>
-<p>The piper’s arm squeezes the bag to hold a steady pressure of a few kilopascals (typically 2–4 kPa, a few percent of an atmosphere). A flap valve in the blowpipe lets breath in but not out, so the bag is a reservoir and the sound doesn’t stop when the piper breathes.</p>
-<p>Pressure across the reed pushes it shut, so the flow through it follows <b>U ∝ (1 − Δp/p<sub>c</sub>)·√Δp</b>, where p<sub>c</sub> is the pressure that slams it closed (a harder reed has a higher p<sub>c</sub> and needs more squeeze). Between p<sub>c</sub>/3 and p<sub>c</sub>, more pressure gives <em>less</em> flow. This “negative resistance” lets the reed pump energy into the air column instead of just leaking it.</p>
-<canvas id="cr" width="800" height="200"></canvas><div data-rows="P,pc"></div><p id="rs"></p>
-<p>The feedback loop: the reed opens and a pressure pulse runs down the tube. At the open end it reflects upside down, returning as suction after 2L/c; that suction raises the pressure drop across the reed and pulls it shut. The shut reed launches a low-pressure pulse of its own, which returns after another 2L/c as raised pressure and lets the reed spring open again. One cycle takes two round trips, so the period is 4L/c and f = c/4L.</p></section>
+<section class="part">
+  <div class="col">
+    <span class="sett" aria-hidden="true"></span>
+    <h2>The Door That Slams Itself</h2>
+    <p>A reed is a springy door. Pressure in the bag pushes it closed and its own stiffness holds it open. Left alone it would settle somewhere in the middle and hiss.</p>
+    <p>What sets it swinging is the pipe. When the reed lets a puff through, a pulse of <b class="ca">high pressure</b> runs to the far end, meets the open air, and bounces back inverted, as <b class="c3">low pressure</b>. When that arrives it pulls the reed shut. The low pulse rebounds off the closed door, runs the length of the pipe a second time, comes back high, and pushes the door open again.</p>
+    <p>Two round trips make one cycle. The reed supplies the power, but the length of the pipe keeps the time. A bass drone does this about 119 times a second.</p>
+  </div>
+  <figure class="fig wide">
+    <header><h3>One note of a drone, slowed about 300 times</h3><button class="bt" id="rRun" aria-pressed="true">Running</button></header>
+    <p class="phase" id="rPhase"></p>
+    <div style="height:clamp(210px,27vw,310px)"><canvas id="cReed" role="img" aria-label="A drone pipe in cross-section. A reed at the left opens and shuts. The upper half shows the pulse travelling out, the lower half the pulse coming back"></canvas></div>
+    <div class="two" style="margin-top:20px">
+      <div style="height:190px"><canvas id="cFlow" role="img" aria-label="Graph of airflow through the reed against pressure. Flow rises, peaks at a third of the closing pressure, then falls to zero"></canvas></div>
+      <div><label class="ctl"><span>Pressure in the bag</span><output id="oSq"></output><input type="range" id="sq" min="1" max="11.5" step=".1" value="6.8"></label><p class="note" id="nSq"></p></div>
+    </div>
+    <figcaption>The curve is the odd part. Past a certain point, pushing harder lets <em>less</em> air through, because the reed closes faster than the push can hurry the air along. Only on that downhill side can a reed feed energy into the pipe instead of draining it.</figcaption>
+  </figure>
+</section>
 
-<section><h2><span class="n">5.</span> The air column: a quarter-wave resonator</h2>
-<p>The reed end is closed (pressure swings most there) and the far end is open (pressure stays at atmospheric). The simplest standing wave that fits has a length of one quarter wavelength, so <b>λ = 4L</b> and <b>f = v/λ</b>, with v ≈ 331.3 + 0.606·T m/s. The chanter’s finger holes work by shortening L: lift a finger and the air column ends at that hole.</p>
-<canvas id="cw" width="800" height="170"></canvas><p id="wt"></p>
-<div data-rows="Ld,T"></div><button class="t" data-v="4">Play this pipe</button>
-<div class="w"><table><thead><tr><th>Pipe</th><th>Effective L (m)</th><th>λ = 4L (m)</th><th>f = v/λ (Hz)</th></tr></thead><tbody id="tb"></tbody></table></div>
-<p><small>Low A near 476 Hz is sharper than concert A (440 Hz): bagpipe pitch has crept upward over the years.</small></p>
-<p><small>L is an <em>effective</em> acoustic length, not a ruler measurement. The air just beyond an open end moves too (an “end correction” of roughly 0.6 × the bore radius), and the reed adds a little volume. The chanter is really a cone, which acts like a pipe open at both ends, so f = v/2L<sub>cone</sub>: 476 Hz matches a cone of about 0.36 m, twice the quarter-wave length used here. Breath warms and moistens the air inside the pipes, raising v, which is why pipes go sharp as they warm up and pipers tune after warming up.</small></p></section>
+<section class="part">
+  <div class="col">
+    <span class="sett" aria-hidden="true"></span>
+    <h2>Same Length, an Octave Apart</h2>
+    <p>The Smithsonian owns a set of Highland pipes whose <b class="c0">chanter</b> is 36 centimetres long and whose <b class="c1">tenor drones</b> are 35.8. They ought to sound alike. The drones come out an entire octave lower.</p>
+    <p>The difference is the shape of the hole. A drone is bored more or less straight, and a straight pipe with a reed at one end holds only a quarter of a wave. The chanter widens as it goes. A cone holds half a wave in the same length, so it vibrates twice as fast.</p>
+    <p>The shape also picks the overtones. A straight pipe favours the odd ones, which sound hollow. A cone supports them all, which is most of what you are hearing when you hear a chanter from the next glen.</p>
+  </div>
+  <figure class="fig wide">
+    <header><h3>Stretch a pipe</h3><p>The shaded shape shows where the pressure swings most.</p></header>
+    <div class="two">
+      <div style="height:clamp(220px,27vw,300px)"><canvas id="cLen" role="img" aria-label="A pipe drawn to scale with its standing wave and overtones"></canvas></div>
+      <div style="display:grid;gap:16px">
+        <p><span class="big" id="lHz"></span></p><p class="note" id="lNote" style="min-height:3em"></p>
+        <div class="btns"><button class="bt" data-bore="0" aria-pressed="true">Straight bore</button><button class="bt" data-bore="1" aria-pressed="false">Conical bore</button></div>
+        <label class="ctl"><span>Length</span><output id="oLen"></output><input type="range" id="len" min="150" max="800" step="1" value="360"></label>
+        <div class="btns"><button class="bt" id="lPlay" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><span>Hear it</span></button><button class="bt" data-len="360">Tenor</button><button class="bt" data-len="720">Bass</button></div>
+      </div>
+    </div>
+    <figcaption>Lengths here are acoustic ones, a few percent longer than a ruler would say, because the air just past the open end moves too. Real drones are stepped, not perfectly straight, so some even overtones slip in.</figcaption>
+  </figure>
+</section>
 
-<section><h2><span class="n">6.</span> Overblowing: jumping to a higher resonance</h2>
-<p>A pipe has more than one resonance. The same tube also holds standing waves with extra wiggles: a cylinder closed at the reed end resonates at f, 3f, 5f…, while a cone (the chanter) resonates at f, 2f, 3f…. Normally the lowest wins. Squeeze too hard and the reed snaps shut for a larger part of each cycle, its puffs get sharper, and a higher resonance starts to out-compete the lowest. The note jumps: up an octave on the chanter, up a twelfth on a cylindrical drone. Pipers call it crowing or squealing. In real piping the break is rarely this clean: a chanter pushed too hard first goes sharp and harsh, then crows or cuts out, and drone reeds shriek or choke. The model idealizes it as a clean jump.</p>
-<div class="w"><table><thead><tr><th>Bore</th><th>Resonances</th><th>Overblows to</th></tr></thead><tbody><tr><td>Cylinder (drone)</td><td>f, 3f, 5f…</td><td>×3, a twelfth</td></tr><tr><td>Cone (chanter)</td><td>f, 2f, 3f…</td><td>×2, an octave</td></tr></tbody></table></div>
-<p>In the model, the chanter overblows above about 72% of p<sub>c</sub> and the drones above about 82%. Each falls back to its normal note only after pressure drops a little lower (hysteresis, as in woodwind register changes). The pressure gauge in section 8 shows the zones.</p></section>
+<section class="part">
+  <div class="col">
+    <span class="sett" aria-hidden="true"></span>
+    <h2>Nine Notes, None of Them on Your Piano</h2>
+    <p>Pianos are tuned to a compromise that lets them play in every key, slightly wrong in all of them. The chanter only ever plays against its own drones, so it can afford to be exact. Its notes sit at whole-number ratios to the drone: five to four, three to two, and, for the high G, a wild seven to four that lands almost a third of a semitone flat of anything on a keyboard.</p>
+  </div>
+  <div class="wide two" style="align-items:start">
+    <figure class="fig">
+      <header><h3>How far each note sits from a piano’s</h3><p>Tap to hear it over the drones.</p></header>
+      <div class="axis"><span>Note</span><span>Ratio</span><span>flat ←  piano</span><span>Cents</span></div>
+      <ol class="scale" id="scale"></ol>
+      <figcaption>A hundred cents make a semitone. Both instruments are set to the same low A here. Ratios follow Ewan Macpherson’s analysis of recordings by modern soloists, who also tend to tune the high A 10 to 30 cents flat on purpose.</figcaption>
+    </figure>
+    <figure class="fig hist">
+      <header><h3>And its A is not an A</h3></header>
+      <svg viewBox="0 0 380 300" role="img" aria-label="The pitch of the pipes’ low A: 441 hertz in 1885, 459 in the mid 1950s, 470 to 480 today">
+        <g stroke="#c8d1cb"><path d="M0 250H380M0 120H380"/></g>
+        <text class="d" x="0" y="268">440 Hz, concert A</text><text class="d" x="0" y="112">466 Hz, B flat</text>
+        <path d="M30 245L236 155L350 75" fill="none" stroke="#b3202e" stroke-width="2.5"/>
+        <path d="M350 100V50" stroke="#b3202e" stroke-width="9" stroke-linecap="round"/>
+        <circle cx="30" cy="245" r="6.5" fill="#b3202e"/><circle cx="236" cy="155" r="6.5" fill="#b3202e"/>
+        <text x="30" y="228">441</text><text x="240" y="180">459</text><text x="338" y="75" text-anchor="end">470 to 480</text>
+        <text class="d" x="8" y="294">1885</text><text class="d" x="205" y="294">mid-1950s</text><text class="d" x="372" y="294" text-anchor="end">now</text>
+      </svg>
+      <figcaption>Makers kept building chanters a little sharper. What pipers write as A now sounds closer to B flat, which is one reason orchestras approach with caution.</figcaption>
+    </figure>
+  </div>
+  <div class="col" style="padding-top:clamp(48px,6vw,80px)">
+    <p>There is a catch to an instrument that cannot stop. Play the same note twice and you have played one long note. A violinist would lift the bow. A piper flicks a finger off the chanter and back, so fast that you hear a click of some other pitch, and the long note falls into two.</p>
+    <p>These are <em>gracenotes</em>. They carry no melody. They are the instrument’s consonants.</p>
+  </div>
+  <figure class="fig wide">
+    <header><h3>Four low As</h3><p class="phase" id="gSay"></p></header>
+    <div style="height:150px"><canvas id="cGrace" role="img" aria-label="A trace of pitch over time. Without gracenotes it is one flat line; with them, brief spikes divide it into four"></canvas></div>
+    <div class="btns" style="margin-top:14px"><button class="bt" id="g0"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>Played plainly</button><button class="bt" id="g1"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg>With a flick to high G</button></div>
+  </figure>
+</section>
 
-<section><h2><span class="n">7.</span> Drones, octaves and beats</h2>
-<p>The Highland scale is built on A, so the drones sound its tonic. The tenor drones are twice the chanter’s effective length, so they play the same A an octave down; the bass is twice as long again. When the pitches are exact multiples, the harmonics of every pipe line up and the sound locks together.</p>
-<p>If two frequencies differ slightly, their sum is a tone whose loudness swells and fades |f₁ − f₂| times a second: the “wah-wah” of beats. Piping tuning is listening to that wobble slow down until it disappears. One millimetre of slide on a 0.36 m tenor is about 4.8 cents, roughly 0.66 beats per second. Pipers tune the tenors to the chanter’s low A first, then the bass to the tenors, always at steady playing pressure, because every reed’s pitch rises a little as pressure rises.</p></section>
+<section class="part">
+  <div class="col">
+    <span class="sett" aria-hidden="true"></span>
+    <h2>Tuning by Wobble</h2>
+    <p>Two pipes that are nearly in tune are worse than two pipes that are not. Their waves drift in and out of step, swelling and cancelling, and the sound throbs. The nearer they get, the slower the throb, until at some point it stops and the two seem to become one enormous pipe.</p>
+    <p>That is the whole method. Pipers usually set one <b class="c1">tenor</b> against the chanter’s low A, then slide the other drones up and down until the wobble dies. A single millimetre is enough to start it again: about two throbs every three seconds.</p>
+  </div>
+  <figure class="fig wide">
+    <header><h3>Bring the second tenor home</h3><p class="phase" id="bSay"></p></header>
+    <div style="height:clamp(200px,24vw,280px)"><canvas id="cBeat" role="img" aria-label="Two waves, one per tenor drone, and their sum, which swells and fades when the two are out of tune"></canvas></div>
+    <div class="two" style="margin-top:16px;align-items:center">
+      <label class="ctl"><span class="c2">Second tenor’s slide</span><output id="oBeat"></output><input type="range" id="beat" min="-12" max="12" step=".1" value="7.4" style="--c:var(--tenor2)"></label>
+      <div class="btns"><button class="bt" id="bPlay" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><span>Sound both tenors</span></button></div>
+    </div>
+  </figure>
+</section>
 
-<section><h2><span class="n">8.</span> Play the model</h2>
-<p>Turn on pipes, squeeze the bag, detune the drones and bring them back to a still, beatless chord.</p>
-<div class="bagp"><button id="bagb" aria-label="Squeeze the bag (press and hold)"><svg viewBox="0 0 130 90"><g id="bg"><ellipse cx="65" cy="50" rx="58" ry="34"/><text x="65" y="55" text-anchor="middle" fill="#fff" font-size="14">squeeze</text></g></svg></button>
-<div><span class="big" id="pv"></span><small> pressure in the bag</small><div class="gz" id="gz"><i></i><i></i><i></i><i></i><i></i><b class="mk" id="mk"></b></div><small id="zs"></small></div></div>
-<button class="t on" data-bm="0">Automatic arm</button><button class="t" data-bm="1">Squeeze by hand</button> <small id="bmt"></small>
-<h3>Bag and reed</h3><div data-rows="P,pc,T"></div>
-<h3>Chanter</h3><button class="t" data-v="0">Chanter on</button><div id="notes"></div><div data-rows="Lc"></div>
-<h3>Drones</h3><button class="t" data-v="1">Tenor 1</button><button class="t" data-v="2">Tenor 2</button><button class="t" data-v="3">Bass</button><button class="b" id="tune">Reset to nominal tuning</button>
-<div data-rows="o0,o1,o2"></div><div class="box" id="bt"></div>
-<canvas id="sc" width="800" height="170"></canvas>
-<button class="t on" data-m="0">Waveform</button><button class="t" data-m="1">Spectrum</button><button class="t" data-m="2">Loudness over 5 s (beats)</button>
-<div data-rows="vol"></div>
-<h3>What the model does</h3>
-<p><small>Each pipe is a digital waveguide: a delay line sized so the round trip takes 4L/c (the air column), a one-pole filter for wall and radiation losses, and a nonlinear reed reflection function whose threshold is p<sub>c</sub>/3 and which shuts at p<sub>c</sub>. Bag pressure is the reed’s driving pressure. Simplifications: the real chanter has a conical bore and a double reed, and real drones aren’t perfect cylinders, so a waveshaper adds the even harmonics; hole positions are replaced by an effective-length ratio of the Highland scale; pitch drifts with pressure by illustrative amounts (about +10 cents per kPa on the chanter and +4 on the drones, exact at 60% of p<sub>c</sub>); scale ratios are approximate near-just Highland values, not equal temperament. Overblowing is a switch to the pipe’s next resonance (×2 chanter, ×3 drones) above a pressure threshold, with hysteresis.</small></p></section>
+<section class="part" id="play">
+  <div class="col">
+    <span class="sett" aria-hidden="true"></span>
+    <h2>Your Turn</h2>
+    <p>This is a working model. The bag fills and empties, the reeds have their own opinions about pressure, and the drones will go out if you let them. Play anything and the loom below weaves it: each note is a coloured thread, crossed by the drones.</p>
+  </div>
+  <div class="wide play">
+    <div class="stage"><canvas id="cPlay" role="img" aria-label="The bagpipe, responding to the controls"></canvas></div>
+    <div class="panel">
+      <div class="btns"><button class="bt on" id="pGo"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2l14 8-14 8z"/></svg><span>Strike in</span></button><button class="bt" id="pTune">Play “Amazing Grace”</button><button class="bt" id="pCut" aria-pressed="false">See inside</button></div>
+      <div><h3>Chanter</h3><div class="pads" id="pads"></div><p class="note" style="margin-top:8px">Slide across the notes, or use keys 1 to 9.</p></div>
+      <div><h3>Drones</h3><div class="btns" id="drones"></div>
+        <div class="grid2" style="margin-top:12px"><label class="ctl"><span class="c1">Outside tenor</span><output data-s="1"></output><input type="range" data-slide="1" min="-12" max="12" step=".1" value="0" style="--c:var(--tenor1)"></label><label class="ctl"><span class="c2">Middle tenor</span><output data-s="2"></output><input type="range" data-slide="2" min="-12" max="12" step=".1" value="0" style="--c:var(--tenor2)"></label><label class="ctl"><span class="c3">Bass</span><output data-s="3"></output><input type="range" data-slide="3" min="-20" max="20" step=".1" value="0" style="--c:var(--bass)"></label><p class="note" id="pBeat"></p></div></div>
+      <div><h3>Piper</h3><div class="grid2"><label class="ctl"><span>Squeeze</span><output id="oAim"></output><input type="range" id="aim" min="2" max="11.5" step=".1" value="6.8"></label><label class="ctl"><span>Nerves</span><output id="oNer"></output><input type="range" id="ner" min="0" max="1" step=".01" value=".15"></label></div>
+        <div class="btns" style="margin-top:10px"><button class="bt" data-lungs="1" aria-pressed="true">Piper breathes</button><button class="bt" data-lungs="0" aria-pressed="false">You breathe</button></div>
+        <button class="bt blow" id="blow" hidden style="margin-top:10px">Hold to blow (or the space bar)</button></div>
+      <div><h3>Listen from</h3><div class="btns"><button class="bt" data-room="0" aria-pressed="true">The piper’s shoulder</button><button class="bt" data-room="1" aria-pressed="false">A stone hall</button><button class="bt" data-room="2" aria-pressed="false">Across the glen</button></div></div>
+      <p class="note say" id="pSay" aria-live="polite"></p>
+    </div>
+  </div>
+  <figure class="fig wide cloth">
+    <header><h3>Your tartan</h3><p id="wSay">Nothing on the loom yet.</p></header>
+    <div class="loom"><canvas id="cLoom" role="img" aria-label="A tartan woven from the notes played so far"></canvas></div>
+    <div class="btns"><button class="bt" id="wSave" disabled>Save the cloth</button><button class="bt" id="wCut" disabled>Cut and start again</button></div>
+    <figcaption>Vertical threads are the melody, in the colours of the keys above. Horizontal threads are the drones: a silent one leaves bare wool, and an untuned one pulls the weave out of true.</figcaption>
+  </figure>
+</section>
 
-<footer class="foot"><a href="/">← Back to nikkoong.github.io</a></footer>
+<div class="col part back2">
+  <section>
+    <h2>What Is Simplified</h2>
+    <p>The drones are physical models: each is a delay line as long as the pipe, with a reed that shuts under pressure at one end and an inverting reflection at the other. The chanter is a lighter sketch, a double reed’s open-and-shut pulse shaped by the way finger holes favour high frequencies. The bag, the breathing and the arm are simulated too, which is why the pitch leans a little when the piper switches from blowing to squeezing.</p>
+    <p style="margin-top:.9em">The pressures at which each reed starts, settles and chokes sit in a realistic range, but they are not measurements of a particular set of pipes. When drones start, real ones often sound up to a tone sharp and then drop into place. Pipers call it a double tone, and the model does it as well.</p>
+  </section>
+  <section>
+    <h2>Sources</h2>
+    <ul>
+      <li>Ewan Macpherson, <a href="https://publish.uwo.ca/~emacphe3/pipes/acoustics/pipescale.html">“The Pitch and Scale of the Great Highland Bagpipe”</a> (1998). Tuning ratios, the flat high A, and the rise in pitch since 1885.</li>
+      <li>Roger Dannenberg, H. Ben Brown and Ron Lupish, <a href="https://www.cs.cmu.edu/~rbd/papers/mcblare-chapter-2011.pdf">“McBlare: A Robotic Bagpipe Player.”</a> Bag pressure, bag size and airflow, and the chanter reed’s say over it all.</li>
+      <li>Smithsonian National Museum of American History, <a href="https://americanhistory.si.edu/collections/object/nmah_606496">Highland bagpipes by Henry Starck</a>. Pipe lengths.</li>
+      <li>Joe Wolfe, University of New South Wales, <a href="https://newt.phys.unsw.edu.au/jw/clarinetacoustics.html">clarinet acoustics</a> and <a href="https://newt.phys.unsw.edu.au/jw/woodwind.html">how woodwinds work</a>. Reeds, and straight against conical bores.</li>
+      <li>Jori Chisholm, <a href="https://studio.bagpipelessons.com/understanding-drone-reeds-and-pressure/">how drone reeds are affected by pressure</a>, and Wikipedia’s <a href="https://en.wikipedia.org/wiki/Glossary_of_bagpipe_terms">glossary of bagpipe terms</a>. Striking in and double tones.</li>
+      <li>Wikipedia, <a href="https://en.wikipedia.org/wiki/Great_Highland_bagpipe">Great Highland bagpipe</a>. Reeds, range, and the reason for gracenotes.</li>
+    </ul>
+  </section>
+</div>
 </main>
+<footer class="foot"><a href="/">← Back to nikkoong.github.io</a></footer>
+<button class="hush" id="hush" hidden><svg viewBox="0 0 14 14" aria-hidden="true"><rect width="14" height="14" rx="2"/></svg>Stop the pipes</button>
+<noscript><p class="col">The drawings and the playable model need JavaScript. The words do not.</p></noscript>
 <script>
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(x,a,b)=>Math.min(b,Math.max(a,x)),col=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const S={T:20,P:1.8,Pb:1.8,pc:3,Lc:180,Ld:180,o0:4,o1:-3,o2:8,vol:.7,note:1,hand:0,h:0,Tf:220,on:[0,0,0,0,0],mode:0};
-const R=[.883,1,1.125,1.25,1.333,1.5,1.667,1.767,2],NN=['Low G','Low A','B','C♯','D','E','F♯','High G','High A'];
-const vs=()=>331.3+.606*S.T;
-const KP=[10,4,4,4,0],F=()=>{const c=vs(),b=[c/(4e-3*S.Lc)*R[S.note],c/(4*(.36+S.o0/1e3)),c/(4*(.36+S.o1/1e3)),c/(4*(.72+S.o2/1e3)),c/(4e-3*S.Ld)];return b.map((x,k)=>x*Math.pow(2,KP[k]*(S.Pb-.6*S.pc)/1200))};
-const SP={P:['Squeeze strength',.5,6,.1],pc:['Reed closes at',2,5,.1],T:['Air temperature',-5,35,1],Ld:['Pipe length',100,800,1],Lc:['Chanter length',170,190,.1],o0:['Tenor 1 slide',-15,15,.1],o1:['Tenor 2 slide',-15,15,.1],o2:['Bass slide',-15,15,.1],vol:['Volume',0,1,.01],Tf:['Frequency',110,880,1]};
-const sg=v=>(v>0?'+':'')+v.toFixed(1)+' mm';
-const FM={P:v=>v.toFixed(1)+' kPa',pc:v=>v.toFixed(1)+' kPa',T:v=>v+' °C',Ld:v=>v+' mm, '+F()[4].toFixed(0)+' Hz',Lc:v=>F()[0].toFixed(1)+' Hz',o0:v=>sg(v)+', '+F()[1].toFixed(1)+' Hz',o1:v=>sg(v)+', '+F()[2].toFixed(1)+' Hz',o2:v=>sg(v)+', '+F()[3].toFixed(1)+' Hz',vol:v=>Math.round(v*100)+'%',Tf:v=>v+' Hz'};
-$$('[data-rows]').forEach(d=>d.innerHTML=d.dataset.rows.split(',').map(k=>`<div class="r"><span>${SP[k][0]}</span><input type="range" data-k="${k}" min="${SP[k][1]}" max="${SP[k][2]}" step="${SP[k][3]}"><output data-o="${k}"></output></div>`).join(''));
-$('#notes').innerHTML=NN.map((n,i)=>`<button class="t" data-n="${i}">${n}</button>`).join('');
-const I={bag:'The bag: an airtight reservoir held at a few kPa (a few percent of an atmosphere) by the piper’s arm. It stores air so the pipes keep sounding while the piper breathes in.',blow:'The blowpipe: breath goes in here. A flap valve shuts when you stop blowing, so the bag can’t drain back out.',chan:'The chanter: the melody pipe, with a double reed in a conical bore, seven finger holes in front and a thumb hole behind. With every hole covered it plays low G; lifting the bottom finger gives low A. Each lifted finger shortens the vibrating air column, so the pitch rises. In the quarter-wave picture low A has an effective L ≈ 0.18 m, giving ≈ 476 Hz.',ten:'Tenor drones: two identical single-reed pipes, each about 0.36 m (twice the chanter’s effective length), so ≈ 238 Hz: the same A, one octave below low A. Sliding the top joint changes L to tune them.',bass:'The bass drone: twice the tenor length (≈ 0.72 m, ≈ 119 Hz), another octave down. Drones hold one steady note that the melody is heard against.'};
-function tab(){const c=vs();$('#tb').innerHTML=[['Chanter, low A',.18],['Tenor drone',.36],['Bass drone',.72]].map(([n,L])=>`<tr><td>${n}</td><td>${L}</td><td>${4*L}</td><td>${(c/(4*L)).toFixed(0)}</td></tr>`).join('')}
-function ui(){$$('input[data-k]').forEach(i=>i.value=S[i.dataset.k]);$$('output').forEach(o=>o.textContent=FM[o.dataset.o](S[o.dataset.o]));tab()}
-function bs(){$$('[data-v]').forEach(b=>b.classList.toggle('on',!!S.on[b.dataset.v]));$$('[data-n]').forEach(b=>b.classList.toggle('on',+b.dataset.n==S.note&&!!S.on[0]));$$('[data-m]').forEach(b=>b.classList.toggle('on',+b.dataset.m==S.mode));$$('[data-bm]').forEach(b=>b.classList.toggle('on',+b.dataset.bm==S.hand));$$('[data-h]').forEach(b=>b.classList.toggle('on',+b.dataset.h==S.h));$('#bmt').textContent=S.hand?'Press and hold the bag to build pressure; it leaks away through the reeds when you let go.':'An arm squeezes steadily at the pressure set by the slider.'}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;S[k]=+e.target.value;if(k=='Tf')tn();ui()});
+/* The instrument. One function, used twice: in the audio thread it makes the sound, and with sound
+   off it runs on the page so the drawing still breathes. Units: kPa, Hz, seconds, millimetres. */
+function makePipes(fs){
+  const TAU = Math.PI*2, RATIO = [7/8,1,9/8,5/4,4/3,3/2,5/3,7/4,2], LOW_A = 476, BASE = [LOW_A,LOW_A/2,LOW_A/2,LOW_A/4];
+  const START = [4.9,3.1,3.3,2.8], STOP = [4.1,2.3,2.5,2.0], SETTLE = [0,4.7,4.9,4.4], SHUT = [10.6,10.2,10,10.4], LEN = [0,360,360,720];
+  const M = 2047, clamp = (x,a,b) => x < a ? a : x > b ? b : x, smooth = (a,b,x) => { x = clamp((x-a)/(b-a),0,1); return x*x*(3-2*x); };
+  const E = { on:[1,1,1,1], arm:0, aim:6.8, auto:1, puff:0, steady:.85, slide:[0,0,0,0], note:1,
+    P:0, V:.35, blow:0, breath:0, cents:[0,0,0,0], env:[0,0,0,0], live:[0,0,0,0], f:BASE.slice(), sounding:1, beat:-1, playing:0 };
+  let wob = 0, bump = 0, lo = .7, hi = .96, seed = 7, was = 0, seq = null, at = 0, left = 0, onNote = null;
+  const rnd = () => (seed = (seed*16807)%2147483647)/2147483647;
+  const drones = [1,2,3].map(k => ({ k, b:new Float32Array(2048), w:0, y:0, x:0, d:0, f:BASE[k], e:0, g:[0,.36,.33,.42][k], a:[0,.3,.31,.37][k], lp:0 }));
+  const ch = { e:0, p:0, f:LOW_A, ft:LOW_A, dip:0, j:0, hx:0, hy:0, gx:0, gy:0, l1:0 };
 
-document.addEventListener('click',e=>{const p=e.target.closest('[data-p]');if(p){$$('[data-p]').forEach(x=>x.classList.toggle('sel',x.dataset.p==p.dataset.p));$('#info').textContent=I[p.dataset.p];return}
- const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id=='go'){A();b.textContent='🔊 Sound is on: start a pipe in section 8'}
- if(d.v!=null){A();S.on[d.v]^=1}if(d.n!=null){A();S.note=+d.n;S.on[0]=1}if(d.m!=null)S.mode=+d.m;
- if(d.bm!=null){S.hand=+d.bm;S.Pb=S.hand?0:S.P}if(d.h!=null){S.h=+d.h;tn()}if(b.id=='tp')tn(1);if(b.id=='tune'){S.o0=S.o1=S.o2=0;S.Lc=180;ui()}bs()});
-/* ---- audio: one reed-driven waveguide per pipe ---- */
-let ac,nd,an,V=[];const M=2047,DA=[.15,.25,.25,.3,.25],SH=[.5,.35,.35,.35,.35],G=[.3,.22,.22,.26,.24];
-function A(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();V=[0,1,2,3,4].map(()=>({b:new Float32Array(2048),w:0,y:0,f:300,ft:300,e:0,t:0,x:0,d:0,ov:0,m:1}));nd=ac.createScriptProcessor(2048,1,1);nd.onaudioprocess=proc;an=ac.createAnalyser();an.fftSize=4096;nd.connect(an);an.connect(ac.destination)}ac.resume()}
-function bt(){const p=S.Pb,c=S.pc;if(p<c/3)return 0;return(.62+.38*(p-c/3)/(2*c/3))*cl((1.08*c-p)/(.08*c),0,1)}
-function proc(ev){const o=ev.outputBuffer.getChannelData(0),n=o.length,fs=ac.sampleRate,f=F(),t=bt(),sl=-(.18+.04*S.pc);o.fill(0);
- V.forEach((v,k)=>{const r=S.Pb/S.pc;if(!v.ov&&r>OB[k])v.ov=1;else if(v.ov&&r<OB[k]-.08)v.ov=0;const m=v.ov?(k?3:2):1;v.t=S.on[k]?t:0;v.ft=f[k]*m;if(v.e<1e-4&&!v.t){v.b.fill(0);v.m=m;return}if(v.e<1e-3||m!=v.m)v.f=v.ft;v.m=m;v.f+=(v.ft-v.f)*.4;
-  const a=DA[k],s=sl*(k?1:1.25),w=6.2832*v.f/fs,tau=Math.atan2(a*Math.sin(w),1-a*Math.cos(w))/w,D=fs/(2*v.f)-tau;
-  for(let i=0;i<n;i++){v.e+=(v.t-v.e)*4e-4;const br=v.e*(1+(Math.random()-.5)*.01),rp=v.w-D,i0=Math.floor(rp),fr=rp-i0,x0=v.b[i0&M],x1=v.b[(i0+1)&M],out=x0+(x1-x0)*fr;
-   v.y=(1-a)*out+a*v.y;const dp=-.95*v.y-br;let r=.7+s*dp;r=r>1?1:r<-1?-1:r;v.b[v.w]=br+dp*r;v.w=(v.w+1)&M;
-   const q=out+SH[k]*out*out,z=q-v.x+.995*v.d;v.x=q;v.d=z;o[i]+=z*G[k]}});
- for(let i=0;i<n;i++)o[i]=Math.tanh(o[i]*S.vol*1.6)}
-/* ---- drawing ---- */
-function dReed(){const c=$('#cr'),g=c.getContext('2d'),W=800,H=200,pc=S.pc,X=p=>50+p/6*(W-70),Y=u=>H-34-u/.4*(H-56);g.clearRect(0,0,W,H);
- g.strokeStyle=col('--mut');g.fillStyle=col('--mut');g.font='22px sans-serif';g.lineWidth=1;g.beginPath();g.moveTo(50,H-34);g.lineTo(W-8,H-34);g.moveTo(50,8);g.lineTo(50,H-34);g.stroke();
- g.fillText('pressure across the reed (kPa)',W-340,H-8);g.fillText('flow',4,22);
- g.strokeStyle=col('--ac2');g.lineWidth=4;g.beginPath();for(let p=0;p<=pc;p+=.02){const r=p/pc,u=(1-r)*Math.sqrt(r);p?g.lineTo(X(p),Y(u)):g.moveTo(X(p),Y(u))}g.stroke();
- g.setLineDash([5,5]);g.lineWidth=1;g.strokeStyle=col('--mut');g.fillStyle=col('--mut');[pc/3,pc].forEach((p,i)=>{g.beginPath();g.moveTo(X(p),30);g.lineTo(X(p),H-34);g.stroke();g.fillText(i?'pc: shut':'pc/3',X(p)+5,26)});g.setLineDash([]);
- const r=cl(S.Pb/pc,0,1);g.fillStyle=col('--ac');g.beginPath();g.arc(X(S.Pb),Y(S.Pb<pc?(1-r)*Math.sqrt(r):0),9,0,7);g.fill();
- $('#rs').textContent=ZN[zone()]}
-function dWave(t){const c=$('#cw'),g=c.getContext('2d'),W=800,H=170,L=S.Ld,x0=70,len=(W-110)*L/800,m=H/2+4,ph=Math.cos(t/1e3*2.6);g.clearRect(0,0,W,H);
- g.strokeStyle=col('--fg');g.lineWidth=3;g.strokeRect(x0,m-30,len,60);g.fillStyle=col('--ac');g.fillRect(x0-8,m-30,8,60);
- g.fillStyle=col('--mut');g.font='20px sans-serif';g.fillText('reed (closed end)',6,20);g.fillText('open end',Math.min(x0+len-40,W-100),H-6);
- [1,0].forEach(e=>{g.beginPath();g.strokeStyle=e?col('--mut'):col('--ac');g.lineWidth=e?1:4;g.setLineDash(e?[4,4]:[]);for(let i=0;i<=100;i++){const A=Math.cos(Math.PI/2*i/100)*(e?1:ph),y=m-A*52;i?g.lineTo(x0+len*i/100,y):g.moveTo(x0,y)}g.stroke()});g.setLineDash([]);
- $('#wt').textContent='L = '+L+' mm, so λ = 4L = '+(4*L/1e3).toFixed(2)+' m and f = '+vs().toFixed(0)+' / '+(4*L/1e3).toFixed(2)+' = '+F()[4].toFixed(0)+' Hz. The curve is the pressure along the pipe.'}
-const td=new Float32Array(1024),fd=new Uint8Array(2048),H2=[];
-function dScope(){const c=$('#sc'),g=c.getContext('2d'),W=800,H=170;g.clearRect(0,0,W,H);if(!an){g.fillStyle=col('--mut');g.font='24px sans-serif';g.fillText('Switch on sound, then start a pipe',20,H/2);return}
- an.getFloatTimeDomainData(td);g.strokeStyle=g.fillStyle=col('--ac2');g.lineWidth=2;
- if(S.mode==0){g.beginPath();td.forEach((v,i)=>g.lineTo(i/1024*W,H/2-v*H*.45));g.stroke()}
- else if(S.mode==1){an.getByteFrequencyData(fd);const nb=Math.floor(3000/(ac.sampleRate/an.fftSize));for(let i=0;i<nb;i++){const h=fd[i]/255*H;g.fillRect(i/nb*W,H-h,W/nb,h)}}
- else{let m=0;td.forEach(v=>m=Math.max(m,Math.abs(v)));H2.push(m);if(H2.length>300)H2.shift();g.beginPath();H2.forEach((v,i)=>g.lineTo(i/300*W,H-8-v*H*.9));g.stroke()}}
-function dBeat(){const f=F(),o=[],q=(n,b)=>o.push(n+': '+(b<.05?'in tune, no beats':b.toFixed(2)+' beats per second'));
- if(S.on[1]&&S.on[2])q('Tenor 1 against tenor 2',Math.abs(f[1]-f[2]));if(S.on[3]&&S.on[1])q('Bass 2nd harmonic against tenor 1',Math.abs(f[1]-2*f[3]));
- if(S.on[0]&&S.note==1&&S.on[1])q('Chanter low A against tenor 1 2nd harmonic',Math.abs(f[0]-2*f[1]));
- $('#bt').innerHTML=V.some((v,k)=>v.ov&&S.on[k])?'A pipe is overblown, so it has jumped away from the tuned pitches. Ease off the pressure.':o.length?o.join('<br>'):'Start two drones, or the chanter on low A with a tenor, to see the beat rates.'}
-const OB=[.72,.82,.82,.82,.82],ZN=['Silent: pressure is below one third of the closing pressure, so the reed never gets going.','Singing: every reed is in its normal register.','The chanter is overblowing and has jumped up an octave.','The chanter and the drones are all overblowing.','Choked: above the closing pressure the reed is slammed shut.'],ZC=['--ln','--ac2','#d9a03a','#c4572e','--mut'];
-const ovs=k=>V[k]?V[k].ov:S.Pb/S.pc>OB[k],zone=()=>{const r=S.Pb/S.pc;return r<1/3?0:r>1?4:ovs(1)?3:ovs(0)?2:1};
-let Q=0,held=0,till=0,TO;const bb=$('#bagb'),sqz=()=>S.hand&&(held||performance.now()<till),HA=[[0,1],[0,1,0,1/3,0,1/5,0,1/7],[0,1,1/2,1/3,1/4,1/5,1/6,1/7,1/8]];
-const hold=()=>{held=1;till=performance.now()+450};bb.addEventListener('pointerdown',e=>{e.preventDefault();hold()});['pointerup','pointerleave','pointercancel'].forEach(n=>bb.addEventListener(n,()=>held=0));
-bb.addEventListener('keydown',e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!held)hold()}});bb.addEventListener('keyup',()=>held=0);
-function dBag(dt){const c=S.pc,w=[c/3,(OB[0]-1/3)*c,(OB[1]-OB[0])*c,(1-OB[1])*c,Math.max(0,6-c)];
- $$('#gz i').forEach((e,i)=>{e.style.width=w[i]/6*100+'%';e.style.background=ZC[i][0]=='-'?col(ZC[i]):ZC[i]});
- $('#mk').style.left='calc('+cl(S.Pb/6,0,1)*100+'% - 2px)';$('#pv').textContent=S.Pb.toFixed(2)+' kPa';$('#zs').textContent=ZN[zone()];
- Q+=((S.hand?(sqz()?1:0):.9*cl(S.P/4.5,0,1))-Q)*Math.min(1,dt*12);$('#bg').style.transform='scale('+(1-.16*Q)+','+(1-.34*Q)+')';$('#bg ellipse').style.fillOpacity=.45+.5*cl(S.Pb/5,0,1)}
-function tn(tg){if(tg){if(TO){TO.stop();TO=0}else{A();TO=ac.createOscillator();const g=ac.createGain();g.gain.value=.12;TO.connect(g);g.connect(ac.destination);TO.start()}}
- if(TO){const im=Float32Array.from(HA[S.h]);TO.setPeriodicWave(ac.createPeriodicWave(new Float32Array(im.length),im));TO.frequency.value=S.Tf}$('#tp').textContent=TO?'■ Stop tone':'▶ Play tone'}
-function dTone(){const g=$('#ct').getContext('2d'),W=800,H=140,h=HA[S.h],y=x=>{let s=0;h.forEach((a,n)=>s+=a*Math.sin(n*x));return s};let mx=0;g.clearRect(0,0,W,H);
- for(let i=0;i<=W;i++)mx=Math.max(mx,Math.abs(y(i/W*6*Math.PI)));g.strokeStyle=col('--ac');g.lineWidth=3;g.beginPath();for(let i=0;i<=W;i++)g.lineTo(i,H/2-y(i/W*6*Math.PI)/mx*H*.4);g.stroke();
- g.fillStyle=col('--mut');g.font='20px sans-serif';g.fillText('3 repeats shown: each lasts '+(1000/S.Tf).toFixed(1)+' ms ('+S.Tf+' Hz)',8,22)}
-function dRA(t){const g=$('#cd').getContext('2d'),W=800,H=190,r=S.Pb/S.pc,A=r<1/3||r>1?0:cl((r-.3)*3.4,0,1.8),g0=r>1?0:.5,m=H-34,Y=v=>m-v*(m-34)/1.6,gp=x=>g0+A*Math.cos(x/W*6*Math.PI-t/1e3*3);g.clearRect(0,0,W,H);
- g.strokeStyle=col('--mut');g.lineWidth=1;g.beginPath();g.moveTo(0,m);g.lineTo(W,m);g.stroke();g.fillStyle=col('--mut');g.font='20px sans-serif';g.fillText('closed',6,m+22);g.fillText('Reed position (dashed) and the air flow it lets through (solid)',6,22);
- g.setLineDash([6,6]);g.lineWidth=2;g.beginPath();for(let x=0;x<=W;x+=4)g.lineTo(x,Y(Math.max(gp(x),-.12)));g.stroke();g.setLineDash([]);
- g.strokeStyle=g.fillStyle=col('--ac');g.lineWidth=4;g.beginPath();for(let x=0;x<=W;x+=4)g.lineTo(x,Y(Math.max(0,gp(x))));g.stroke();g.globalAlpha=.15;g.lineTo(W,m);g.lineTo(0,m);g.fill();g.globalAlpha=1}
-let lu=0,t0=performance.now();
-function draw(t){const dt=(t-t0)/1e3;t0=t;
- if(S.hand){const n=V.filter(v=>v.t>.01).length;if(sqz())S.Pb+=(S.P-S.Pb)*Math.min(1,dt*7);else S.Pb=Math.max(0,S.Pb*(1-Math.min(.5,dt*(.03+.05*n))))}else S.Pb=S.P;
- if(t-lu>250){lu=t;$$('output').forEach(o=>o.textContent=FM[o.dataset.o](S[o.dataset.o]))}dBag(Math.min(dt,.1));dTone();dRA(t);dReed();dWave(t);dScope();dBeat();requestAnimationFrame(draw)}
-ui();bs();requestAnimationFrame(draw);
-</script></body></html>
+  /* breath, bag and arm: run every few samples */
+  function control(dt){
+    if (!(dt > 0)) return;
+    if (E.auto){ if (E.blow && E.V > hi){ E.blow = 0; lo = .66+rnd()*.1; } else if (!E.blow && E.V < lo){ E.blow = 1; hi = .92+rnd()*.06; } }
+    else E.blow = E.puff;
+    if (!E.arm && E.auto) E.blow = E.V < .8 ? E.blow : 0;
+    E.breath += ((E.blow && E.V < 1 ? 1 : 0)-E.breath)*Math.min(1,dt*9);
+    const use = E.live[0]*.037+(E.live[1]+E.live[2]+E.live[3])*.019;
+    E.V = clamp(E.V+(E.breath*.17-use)*dt,0,1);
+    const shaky = 1-E.steady;
+    if (E.blow !== was){ bump += (E.blow ? 1 : -1)*(.1+shaky*1.1); was = E.blow; }
+    bump *= Math.exp(-dt*4.5); wob += (-wob*2.4+(rnd()-.5)*(.9+shaky*13)/Math.sqrt(dt)*.5)*dt;
+    const full = smooth(0,.24,E.V), want = E.arm ? Math.max(0,E.aim+wob+bump)*full : 0;
+    E.P += (want-E.P)*Math.min(1,dt*(want > E.P ? 2.9 : 2.3));
+    const p = E.P;
+    for (let k=0;k<4;k++){
+      const go = E.on[k] && p < SHUT[k] && (E.live[k] ? p > STOP[k] : p > START[k]);
+      E.live[k] = go ? 1 : 0;
+      const tgt = go ? .7+.3*smooth(STOP[k],7.5,p) : 0; E.env[k] += (tgt-E.env[k])*Math.min(1,dt*(go ? (k ? 13 : 30) : 16));
+      /* the chanter follows pressure; a drone speaks a semitone high until it settles ("double tone") */
+      const c = k ? 2.5*(p-6.8)+95*(1-smooth(SETTLE[k]-1.1,SETTLE[k],p)) : 11*(p-6.8)-14*Math.pow(Math.max(0,5.6-p),2);
+      E.cents[k] += (c-E.cents[k])*Math.min(1,dt*22);
+      const base = k ? BASE[k]*LEN[k]/(LEN[k]+E.slide[k]) : BASE[0]*RATIO[E.sounding]*360/(360+E.slide[0]);
+      E.f[k] = base*Math.pow(2,E.cents[k]/1200);
+    }
+    if (seq && E.live[0]){ left -= dt; while (left <= 0 && seq){ const ev = seq[at++]; if (!ev){ if (E.loop){ at = 0; continue; } seq = null; E.playing = 0; E.beat = -1; say(E.note); break; } left += ev[1]; E.beat = ev[2]; say(ev[0],ev[3]); } }
+  }
+  function say(n,grace){ if (E.sounding === n) return; E.sounding = n; if (!grace) E.note = n; if (onNote) onNote(n,!!grace); }
+  E.tick = control;
+  E.play = (list,loop) => { seq = list; at = 0; left = .001; E.loop = loop; E.playing = list ? 1 : 0; if (!list) E.beat = -1; };
+  E.finger = n => { seq = null; E.playing = 0; E.beat = -1; say(n); };
+  E.onNote = f => { onNote = f; };
+  E.apply = m => { for (const k in m){ if (k === 'play') E.play(m.play); else if (k === 'finger') E.finger(m.finger); else if (Array.isArray(m[k])) E[k] = m[k].slice(); else E[k] = m[k]; } };
+  E.snap = () => ({ P:E.P, V:E.V, blow:E.blow, breath:E.breath, env:E.env.slice(), live:E.live.slice(), f:E.f.slice(), note:E.note, sounding:E.sounding, beat:E.beat, playing:E.playing, slide:E.slide.slice(), on:E.on.slice(), arm:E.arm });
+
+  /* a cylinder with a reed at one end: one delay line, flipped at the open end */
+  function drone(v,n,gL,gR,L,R){
+    const E_ = E.env[v.k]; if (E_ < 1e-3 && v.e < 1e-3){ if (v.e){ v.b.fill(0); v.e = 0; v.y = v.x = v.d = v.lp = 0; } return; }
+    const a = v.a, s = -.34, f = E.f[v.k]; if (!v.e) v.f = f;
+    for (let i=0;i<n;i++){
+      v.e += (E_-v.e)*6e-4; v.f += (f-v.f)*.002;
+      const w = TAU*v.f/fs, D = fs/(2*v.f)-a/(1-a), br = v.e*(1+(Math.random()-.5)*.02), rp = v.w-D, i0 = Math.floor(rp), fr = rp-i0, x0 = v.b[i0&M], x1 = v.b[(i0+1)&M];
+      const o = x0+(x1-x0)*fr; v.y = (1-a)*o+a*v.y;
+      const dp = -.96*v.y-br; let r = .7+s*dp; r = r > 1 ? 1 : r < -1 ? -1 : r; v.b[v.w] = br+dp*r; v.w = (v.w+1)&M;
+      const q = o+.85*o*o+.3*o*o*o, z = q-v.x+.996*v.d; v.x = q; v.d = z;   /* stepped bore: even harmonics creep in */
+      v.lp += .5*(z-v.lp); const y = (z*.55+(z-v.lp)*1.9)*v.g*Math.min(1,v.e*1.4);
+      L[i] += y*gL; R[i] += y*gR;
+    }
+  }
+  /* the double reed: open for most of each cycle, then slapped shut. More pressure keeps it shut longer
+     and sharpens the edges. The pulse then leaves through the finger holes, which favour the treble */
+  function chanter(n,L,R){
+    if (E.env[0] < 1e-3 && ch.e < 1e-3) return;
+    const f = E.f[0], hard = clamp((E.P-4)/6,0,1), shut = .11+.12*hard, edge = Math.max(3.2/fs*f,(1.9e-4-.9e-4*hard)*f);
+    if (Math.abs(f/ch.ft-1) > .02) ch.dip = 1; ch.ft = f;
+    const lev = Math.sqrt(LOW_A/f), up = x => x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3-2*x);
+    for (let i=0;i<n;i++){
+      ch.e += (E.env[0]-ch.e)*1.4e-3; ch.f += (f-ch.f)*.012; ch.dip *= .9955; ch.j += ((Math.random()-.5)*.02-ch.j)*.01;
+      ch.p += ch.f*(1+ch.j)/fs; if (ch.p >= 1) ch.p -= 1;
+      const p = ch.p, open = p < shut+edge ? up((p-shut)/edge) : 1-up((p-1+edge)/edge), puff = open*(Math.random()-.5);
+      const o = (open-1+shut+edge*.5+.1*Math.sin(TAU*(p-.1))+puff*.03)*ch.e*(1-.45*ch.dip);
+      ch.hy = o-ch.hx+HP*ch.hy; ch.hx = o; const hp = ch.hy-ch.gx+HP*ch.gy; ch.gx = ch.hy; ch.gy = hp;
+      let y = o*.05+hp*.7;
+      for (const r of res){ const v = r.b*hp+r.a1*r.y1+r.a2*r.y2; r.y2 = r.y1; r.y1 = v; y += v*r.g; }
+      ch.l1 += .72*(y-ch.l1); y = ch.l1*.4*lev*Math.min(1,ch.e*1.2);
+      L[i] += y*.92; R[i] += y;
+    }
+  }
+  const HP = Math.exp(-TAU*1000/fs), res = [[1350,700,2.2],[2600,1100,3.6],[4200,1800,3.4]].map(([f,bw,g]) => { const r = Math.exp(-Math.PI*bw/fs); return { b:1-r, a1:2*r*Math.cos(TAU*f/fs), a2:-r*r, g:g*2, y1:0, y2:0 }; });
+  const PAN = [[1,1],[1,.62],[.8,.8],[.62,1]];
+  E.render = (L,R) => {
+    const n = L.length; L.fill(0); R.fill(0);
+    for (let s=0;s<n;s+=64){ const e = Math.min(n,s+64), l = L.subarray(s,e), r = R.subarray(s,e); control((e-s)/fs); for (const v of drones) drone(v,e-s,PAN[v.k][0],PAN[v.k][1],l,r); chanter(e-s,l,r); }
+    for (let i=0;i<n;i++){ L[i] = Math.tanh(L[i]*.9)*.8; R[i] = Math.tanh(R[i]*.9)*.8; }
+  };
+  return E;
+}
+(() => {
+'use strict';
+const $ = (s,r=document) => r.querySelector(s), $$ = (s,r=document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (x,a,b) => x < a ? a : x > b ? b : x, mix = (a,b,t) => a+(b-a)*t, TAU = Math.PI*2, RAD = Math.PI/180;
+const PAPER = '#f3f5f2', INK = '#16211d', SOFT = '#52605a', RULE = '#c8d1cb', HI = [189,116,7], LO = [36,86,168];
+const COL = ['#b3202e','#178a68','#a864a0','#2456a8'];
+const LABEL = '"Libre Franklin",-apple-system,"Helvetica Neue",Arial,sans-serif';
+const NOTES = [['Low G','7/8',-31,'#33475b'],['Low A','1/1',0,'#b3202e'],['B','9/8',4,'#7d4a1e'],['C sharp','5/4',-14,'#a86505'],['D','4/3',-2,'#17755a'],['E','3/2',2,'#1f7280'],['F sharp','5/3',-16,'#8d4a86'],['High G','7/4',-31,'#5f6b22'],['High A','2/1',0,'#7a1738']];
+
+/* ── the tune: melody, then the gracenotes a piper would hang on it ── */
+const BEAT = 60/72, KEY = {G:0,A:1,B:2,C:3,D:4,E:5,F:6,g:7,a:8}, GR = .042;
+const GRACE = (() => {
+  const t = 'A1 D2 F.5 D.5 F2 E1 D2 B1 A2 A1 D2 F.5 D.5 F2 E1 a5 F1 a1.5 F.5 a.5 F.5 D2.5 F2 E1 D2 B1 A2 A1 D2 F.5 D.5 F2 E1 D5'.split(' ');
+  const out = []; let prev = -1;
+  t.forEach((w,i) => {
+    const n = KEY[w[0]], d = +w.slice(1)*BEAT, g = []; 
+    if (n < 7){
+      if (d >= BEAT*1.9 && n === 4) g.push([7,GR],[4,.05],[5,GR]);          /* D doubling */
+      else if (d >= BEAT*1.9 && n === 6) g.push([7,GR],[6,.05],[7,GR]);     /* F doubling */
+      else if (d >= BEAT*.9 || n === prev) g.push([7,GR]);
+    }
+    let used = 0; for (const [m,s] of g){ out.push([m,s,i,1]); used += s; }
+    out.push([n,d-used,i]); prev = n;
+  });
+  return out;
+})();
+
+/* ── sound: one engine, one stage door ── */
+const demo = makePipes(48000), mine = makePipes(48000);
+Object.assign(demo,{ arm:1, V:.2, steady:.9 }); demo.play(GRACE,true); mine.V = .12; mine.steady = .85;
+const cfg = { on:[1,1,1,1], slide:[0,0,0,0], aim:6.8, steady:.85, auto:1, puff:0 };
+const au = { ctx:null, node:null, owner:null, S:null, timers:[], idle:0 };
+const WORK = () => `${makePipes.toString()}
+registerProcessor('pipes',class extends AudioWorkletProcessor{
+  constructor(){ super(); const E = this.E = makePipes(sampleRate); this.n = 0; this.ev = []; E.onNote((n,g) => this.ev.push([n,g])); this.port.onmessage = e => E.apply(e.data); }
+  process(_,o){ const c = o[0]; this.E.render(c[0],c[1]||new Float32Array(c[0].length)); if (++this.n%7 === 0){ const s = this.E.snap(); s.ev = this.ev; this.ev = []; this.port.postMessage(s); } return true; }
+});`;
+function heard(s){ au.S = s; for (const e of s.ev) loom.note(e[0],e[1]); }
+async function boot(){
+  if (au.ctx){ clearTimeout(au.idle); if (au.ctx.state !== 'running') await au.ctx.resume(); return; }
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
+  const ctx = au.ctx = new (window.AudioContext||window.webkitAudioContext)({ latencyHint:'interactive' }), wake = ctx.resume();
+  const sum = ctx.createGain(), lim = ctx.createDynamicsCompressor(), out = ctx.createGain();
+  lim.threshold.value = -9; lim.ratio.value = 6; out.gain.value = .62; lim.connect(out).connect(ctx.destination);
+  au.sum = sum; au.lim = lim; room(au.room||0);
+  try {
+    const url = URL.createObjectURL(new Blob([WORK()],{ type:'text/javascript' }));
+    await ctx.audioWorklet.addModule(url); URL.revokeObjectURL(url);
+    const node = new AudioWorkletNode(ctx,'pipes',{ numberOfInputs:0, outputChannelCount:[2] });
+    node.port.onmessage = e => heard(e.data); node.connect(sum); au.send = m => node.port.postMessage(m); au.node = node;
+  } catch {                                    /* older browsers, or a page that forbids worklets */
+    const E = makePipes(ctx.sampleRate), sp = ctx.createScriptProcessor(1024,0,2); let ev = [];
+    E.onNote((n,g) => ev.push([n,g]));
+    sp.onaudioprocess = e => { E.render(e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1)); const s = E.snap(); s.ev = ev; ev = []; heard(s); };
+    sp.connect(sum); au.send = m => E.apply(m); au.node = sp;
+  }
+  au.send({ V:.7 }); await wake;
+}
+/* where you are standing: a dry shoulder, a hall that rings, or a hillside that eats the treble */
+function impulse(ctx,sec,make){ const n = Math.floor(ctx.sampleRate*sec), b = ctx.createBuffer(2,n,ctx.sampleRate); for (let c=0;c<2;c++) make(b.getChannelData(c),n,c); return b; }
+function room(k){
+  au.room = k; if (!au.ctx) return; const { ctx, sum, lim } = au; sum.disconnect(); (au.fx||[]).forEach(n => n.disconnect());
+  const dry = ctx.createGain(), tone = ctx.createBiquadFilter(), wet = ctx.createGain(), cv = ctx.createConvolver(); tone.type = 'lowpass';
+  dry.gain.value = [.95,.5,.2][k]; tone.frequency.value = [11000,6500,1700][k]; wet.gain.value = [.16,.95,.5][k];
+  cv.buffer = impulse(ctx,[.35,2.8,2.2][k],(d,n,c) => {
+    let lp = 0; const sr = ctx.sampleRate;
+    if (k === 2){ for (let i=0;i<n;i++) d[i] = (Math.random()*2-1)*Math.exp(-i/sr*3)*.05; [.09,.31,.62,1.05,1.5].forEach((t,j) => { const a = Math.floor((t+c*.013)*sr); for (let i=0;i<sr*.05 && a+i<n;i++) d[a+i] += (Math.random()*2-1)*Math.exp(-i/sr*70)*.5/(j+1); }); }
+    else for (let i=0;i<n;i++){ const t = i/sr, w = Math.random()*2-1, m = k ? Math.min(.9,.35+t*.3) : .5; lp = lp*m+w*(1-m); d[i] = t < .008 ? 0 : lp*Math.exp(-t*(k ? 2.3 : 16)); }
+  });
+  sum.connect(tone); tone.connect(dry).connect(lim); tone.connect(cv).connect(wet).connect(lim); au.fx = [tone,dry,cv,wet];
+}
+const later = (ms,f) => au.timers.push(setTimeout(f,ms));
+async function start(owner,set,first){
+  au.timers.forEach(clearTimeout); au.timers = []; const cold = !au.owner; au.owner = owner; paint();
+  await boot(); if (au.owner !== owner) return false;
+  au.send({ arm:1, auto:1, puff:0, aim:6.8, steady:.93, slide:[0,0,0,0], play:null, ...set }); if (first) first(cold); return true;
+}
+function stop(){
+  if (!au.owner) return; au.timers.forEach(clearTimeout); au.timers = []; if (au.send) au.send({ arm:0, puff:0 });
+  au.owner = null; const ctx = au.ctx; if (ctx){ clearTimeout(au.idle); au.idle = setTimeout(() => { if (!au.owner) ctx.suspend(); },4500); } paint();
+}
+const tell = m => { if (au.owner && au.send) au.send(m); };
+/* drones first, then the chanter on E, then the tune: how a piper strikes in */
+function strikeIn(owner,set,tune){
+  return start(owner,{ ...set, on:[0,...set.on.slice(1)] },cold => {
+    const w = cold ? 1500 : 150; later(w,() => au.send({ on:set.on, finger:5 })); later(w+(tune ? 1500 : 1300),() => au.send(tune ? { play:GRACE } : { finger:1 }));
+  });
+}
+const view = who => au.owner && au.S ? au.S : who === 'play' ? mine : demo;
+
+/* ── buttons that own the sound ── */
+const PLAY = 'M4 2l14 8-14 8z', HALT = 'M4 4h12v12H4z';
+function paint(){
+  const o = au.owner, face = (b,on,a,z) => { const p = $('path',b); if (p) p.setAttribute('d',on ? HALT : PLAY); const s = $('span',b); if (s) s.textContent = on ? z : a; };
+  face($('#strike'),o === 'hero','Strike up the pipes','Stop the pipes'); face($('#pGo'),o === 'play','Strike in','Stop');
+  for (const [id,w,a,z] of [['#lPlay','len','Hear it','Stop'],['#bPlay','beat','Sound both tenors','Stop']]){ face($(id),o === w,a,z); $(id).setAttribute('aria-pressed',o === w); }
+  hush();
+}
+/* the floating stop button steps aside while the figure's own button is in view */
+const OWN = { hero:'#strike', play:'#pGo', len:'#lPlay', beat:'#bPlay' };
+function hush(){ const o = au.owner, r = o && OWN[o] ? $(OWN[o]).getBoundingClientRect() : null; $('#hush').hidden = !o || !!(r && r.top > 0 && r.bottom < innerHeight); }
+$('#hush').onclick = stop;
+$('#strike').onclick = () => au.owner === 'hero' ? stop() : strikeIn('hero',{ on:[1,1,1,1], steady:.9 },true);
+
+/* ═════════ drawing the instrument ═════════
+   World units are roughly millimetres. Every pipe is turned on a lathe: a list of
+   [from, to, radius, radius, material] along its own axis. */
+const MAT = {
+  wood:[[0,'#0b0908'],[.16,'#2b211d'],[.27,'#8f7767'],[.35,'#4a382f'],[.62,'#1d1613'],[.9,'#0d0a09'],[1,'#2a211d']],
+  ivory:[[0,'#93866b'],[.18,'#e6dbc1'],[.32,'#fffdf5'],[.6,'#eadfc6'],[1,'#8c7d5e']],
+  silver:[[0,'#59626a'],[.2,'#c3cbd0'],[.3,'#ffffff'],[.45,'#aab4ba'],[.7,'#6d777e'],[.88,'#d3dade'],[1,'#4d565d']],
+  hemp:[[0,'#7a5a24'],[.3,'#e0bd74'],[.6,'#b98d40'],[1,'#6b4d1c']],
+  cane:[[0,'#a87c33'],[.3,'#f4d999'],[.7,'#d9b264'],[1,'#94692a']]
+};
+const X = 2.4;   /* tuning slides are drawn a little longer than life so the eye can catch them */
+function droneShape(k,slide){
+  const s = slide*X, a = [[-34,64,19,19,'wood',1],[56,70,22.5,22.5,'silver'],[70,78,15,15,'wood']], lo = k === 3 ? 262 : 216;
+  a.push([78,86,20,27,'ivory'],[86,92,27,20,'ivory'],[92,lo-14,16.5,15.5,'wood',1],[lo-14,lo,19,19,'silver']);
+  let t = lo;
+  const joint = (from,to,sl) => { a.push([from-6,from+34+sl,9.5,9.5,'hemp']); const b = from+26+sl; a.push([b,b+7,22,25,'ivory'],[b+7,b+12,25,20,'ivory'],[b+12,b+26,18.5,18.5,'silver'],[b+26,to+sl-14,16.5,14,'wood',1]); return to+sl; };
+  if (k === 3){ t = joint(lo,520,s); a.push([t-14,t,17,17,'silver']); t = joint(t,t+230,0); } else t = joint(lo,402,s);
+  a.push([t-14,t+6,14,21,'wood'],[t+6,t+22,21,25,'wood'],[t+22,t+40,25,18,'wood'],[t+40,t+47,22,26,'ivory'],[t+47,t+53,26,21,'ivory']);
+  return { seg:a, len:t+53, bore:[[-34,8],[70,8],[70,5.5],[lo,5.5],[lo,7.5],[t-10,7.5],[t+14,11],[t+53,11]] };
+}
+const CHANTER = { seg:[[-30,62,19,19,'wood',1],[54,68,22.5,22.5,'silver'],[68,76,13,19,'wood'],[76,92,19,19,'wood'],[92,104,19,10,'wood'],[104,366,10,14.5,'wood'],[362,368,26,31,'ivory'],[368,375,31,25,'ivory']], len:375, bore:[[-30,9],[66,9],[66,2.2],[366,9],[375,9]] };
+const BLOW = { seg:[[-30,54,17,17,'wood',1],[48,60,20.5,20.5,'silver'],[60,68,11,17,'wood'],[68,76,20,24,'ivory'],[76,82,24,18,'ivory'],[82,250,14.5,12,'wood',1],[250,262,18,18,'silver'],[262,280,12,8,'ivory'],[280,338,7,5,'ivory'],[336,342,8,8,'ivory']], len:342, bore:[[-30,8],[250,6],[262,4],[342,3]] };
+const HOLES = [142,165,188,214,238,262,286], VENT = 322;
+/* which holes are covered, thumb first, for low G up to high A */
+const COVER = ['11111111','11111110','11111100','11111001','11110001','11101110','11001110','10001110','00001110'].map(s => [...s].map(Number));
+
+/* a tartan for the bag, woven once in twill */
+const cloth = (() => {
+  const sett = [['#16304f',22],['#0f1a18',5],['#16304f',5],['#0f1a18',14],['#1c5a45',20],['#e9e4d2',3],['#1c5a45',20],['#0f1a18',14],['#16304f',10],['#a51f2c',4],['#16304f',10],['#0f1a18',5]];
+  const th = []; for (const [c,n] of sett) for (let i=0;i<n;i++) th.push(c);
+  const n = Math.floor(th.length/4)*4, c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d');
+  for (let y=0;y<n;y++) for (let x=0;x<n;x++){ g.fillStyle = ((x+y)&3) < 2 ? th[x] : th[y]; g.fillRect(x,y,1,1); }
+  return c;
+})();
+
+const trace = [];
+function fit(cv){
+  const dpr = Math.min(2,window.devicePixelRatio||1), w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return null;
+  const W = Math.round(w*dpr), H = Math.round(h*dpr); if (cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+  const g = cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h); return { g, w, h, dpr };
+}
+const text = (g,s,x,y,o={}) => { g.font = `${o.w||500} ${o.s||14}px ${LABEL}`; g.textAlign = o.a||'left'; g.textBaseline = o.b||'alphabetic'; if (o.halo !== 0){ g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = o.bg||PAPER; g.strokeText(s,x,y); } g.fillStyle = o.c||INK; g.fillText(s,x,y); };
+const heat = (v,a=1) => { const c = v > 0 ? HI : LO; return `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1,Math.abs(v))*a})`; };
+
+class Rig {
+  constructor(cv,o){
+    Object.assign(this,{ cv, xray:0, xgoal:0, lab:o.lab ? 1 : 0, lgoal:o.lab ? 1 : 0, waves:1, t:0, ph:[0,0,0,0], seen:0, tag:'all', who:o.who||'demo', cam:null, goal:o.cam, grads:new Map(), inf:0, dent:0, cover:[1,1,1,1,1,1,1,0] });
+    this.air = Array.from({ length:340 },(_,i) => ({ m:i < 200 ? 1 : -1, x:-150+Math.random()*390, y:-30+Math.random()*80, vx:0, vy:0, s:0, o:Math.random()*2-1, k:-1 }));
+  }
+  to(goal,x,lab,tag){ this.goal = goal; this.xgoal = x; this.lgoal = lab ? 1 : 0; this.tag = tag; if (reduce) this.cam = null; }
+  paintOf(g,m,r){ const key = m+Math.round(r*2); let p = this.grads.get(key); if (!p){ p = g.createLinearGradient(0,-r,0,r); for (const [a,c] of MAT[m]) p.addColorStop(a,c); this.grads.set(key,p); } return p; }
+  place(S){
+    const k = .46+.54*this.inf, lean = (1-this.inf)*9*RAD, d = this.dent*16, w = reduce ? 0 : Math.sin(this.t*1.3)*.0035;
+    const P = (x,y,a,j=0) => ({ x, y, a:a*RAD+lean*(j ? 1 : -.3)+w*j });
+    return { k, blow:P(-196,-58*k,-119), 3:P(-84,-98*k,-86,1), 2:P(14,-113*k+d*.4,-74.5,1.2), 1:P(112,-106*k+d,-63,1.4), 0:{ x:-312, y:122, a:(99+(reduce ? 0 : Math.sin(this.t*.9)*.35)-(1-this.inf)*5)*RAD } };
+  }
+  bagPath(g,k){
+    const m = .62+.38*this.inf, d = this.dent*20;
+    g.beginPath(); g.moveTo(-340,124); g.bezierCurveTo(-334,44,-286,-26*k,-196,-64*k); g.bezierCurveTo(-96,-114*k,30,-134*k+d*.4,150,-110*k+d); g.bezierCurveTo(248,-90*k+d*.6,304,-34,296,18);
+    g.bezierCurveTo(288,82*m,196,120*m,86,128*m); g.bezierCurveTo(-46,136*m,-160,116*m,-222,100); g.bezierCurveTo(-258,92,-282,104,-284,134); g.closePath();
+  }
+  lathe(g,at,shape,o){
+    g.save(); g.translate(at.x,at.y); g.rotate(at.a);
+    for (const [a,b,r0,r1,m,comb] of shape.seg){
+      g.fillStyle = this.paintOf(g,m,Math.max(r0,r1)); g.beginPath(); g.moveTo(a,-r0); g.lineTo(b,-r1); g.lineTo(b,r1); g.lineTo(a,r0); g.closePath(); g.fill();
+      if (comb && b-a > 40){ g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = .8; g.beginPath(); for (const [u,v] of [[a+8,a+30],[b-34,b-8]]) for (let t=u;t<v;t+=3.2){ const r = r0+(r1-r0)*(t-a)/(b-a); g.moveTo(t,-r); g.lineTo(t,r); } g.stroke(); }
+      if (m === 'silver'){ g.strokeStyle = 'rgba(40,52,60,.4)'; g.lineWidth = .7; g.beginPath(); for (let y=-r0+3;y<r0;y+=4){ g.moveTo(a+2,y); g.quadraticCurveTo((a+b)/2,y+4,b-2,y); } g.stroke(); }
+    }
+    if (o) o(g); g.restore();
+  }
+  bore(g,shape,col,env,ph,cone){
+    const x = this.xray; if (x < .02) return; const B = shape.bore, L = shape.len;
+    g.save(); g.globalAlpha = x; g.beginPath(); B.forEach(([t,r],i) => i ? g.lineTo(t,-r) : g.moveTo(t,-r)); for (let i=B.length;i--;) g.lineTo(B[i][0],B[i][1]); g.closePath();
+    g.fillStyle = '#fbf6ea'; g.fill(); g.lineWidth = 1; g.strokeStyle = 'rgba(255,240,214,.5)'; g.stroke();
+    if (env > .02){ const p = g.createLinearGradient(66,0,L,0), s = Math.sin(ph)*env; for (let i=0;i<=8;i++){ const u = i/8, a = cone ? (u ? Math.sin(Math.PI*u)/(Math.PI*u) : 1) : Math.cos(Math.PI/2*u); p.addColorStop(u,heat(s*a,.8)); } g.save(); g.clip(); g.fillStyle = p; g.fillRect(66,-14,L,28); g.restore(); }
+    g.restore();
+  }
+  reed(g,k,env,ph){
+    const x = this.xray; if (x < .02) return; g.save(); g.globalAlpha = x; const o = .5+.5*Math.sin(ph)*env, idle = env < .05;
+    g.lineJoin = 'round'; g.lineWidth = .9; g.strokeStyle = '#6e4d1b';
+    if (k){ g.fillStyle = this.paintOf(g,'cane',5); g.beginPath(); g.moveTo(8,4.6); g.lineTo(70,4.6); g.lineTo(70,-4.6); g.lineTo(54,-4.6); g.lineTo(54,.4); g.lineTo(20,.4); g.lineTo(18,-4.6); g.lineTo(8,-4.6); g.closePath(); g.fill(); g.stroke();
+      g.save(); g.translate(54,-4.4); g.rotate((idle ? .1 : .02+.17*o)); g.fillStyle = '#f0d08a'; g.beginPath(); g.moveTo(0,-1.3); g.lineTo(-37,-1); g.lineTo(-37,1); g.lineTo(0,1.4); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    else { const w = idle ? 2.6 : .5+3.4*o; g.fillStyle = this.paintOf(g,'silver',3); g.fillRect(50,-2.4,24,4.8); g.fillStyle = '#c9a25a'; g.fillRect(44,-4.4,12,8.8);
+      for (const s of [-1,1]){ g.fillStyle = this.paintOf(g,'cane',8); g.beginPath(); g.moveTo(48,s*4.2); g.quadraticCurveTo(30,s*(6+w*.5),14,s*(w+1.8)); g.lineTo(14,s*w); g.quadraticCurveTo(32,s*(w*.4+1.2),48,s*1); g.closePath(); g.fill(); g.stroke(); } }
+    g.restore();
+  }
+  draw(dt){
+    const c = fit(this.cv); if (!c) return; const { g, w, h, dpr } = c, S = view(this.who);
+    this.t += dt; const e = r => reduce ? 1 : 1-Math.exp(-dt*r);
+    this.xray += (this.xgoal-this.xray)*e(4); this.lab += (this.lgoal-this.lab)*e(6);
+    this.inf += (clamp((S.V-.05)/.6,0,1)-this.inf)*e(5); this.dent += ((S.arm && S.P > 2 ? 1-S.breath*.8 : 0)-this.dent)*e(5);
+    const G = this.goal, foot = this.tag === 'bag' ? (h < 520 ? 150 : 235) : 0, q = Math.min(w/G.w,(h-foot)/G.h), T = { x:G.x, y:G.y+foot/2/q, z:q, r:(G.r||0)*RAD };
+    if (!this.cam) this.cam = { ...T }; else { const f = e(3.1); this.cam.x += (T.x-this.cam.x)*f; this.cam.y += (T.y-this.cam.y)*f; this.cam.z *= Math.pow(T.z/this.cam.z,f); this.cam.r += (T.r-this.cam.r)*f; }
+    const C = this.cam, at = this.place(S), cos = Math.cos(C.r)*C.z, sin = Math.sin(C.r)*C.z, scr = (x,y) => [(x-C.x)*cos-(y-C.y)*sin+w/2,(x-C.x)*sin+(y-C.y)*cos+h/2];
+    const on = (p,t,o=0) => [p.x+Math.cos(p.a)*t-Math.sin(p.a)*o,p.y+Math.sin(p.a)*t+Math.cos(p.a)*o];
+    /* the reeds are slowed enormously, but keep their true proportions: 4 to 2 to 2 to 1 */
+    if (!reduce) for (let k=0;k<4;k++) this.ph[k] += dt*TAU*S.f[k]/119*1.5; 
+    const shapes = [CHANTER,droneShape(1,S.slide ? S.slide[1] : 0),droneShape(2,S.slide ? S.slide[2] : 0),droneShape(3,S.slide ? S.slide[3] : 0)];
+    g.save(); g.translate(w/2,h/2); g.rotate(C.r); g.scale(C.z,C.z); g.translate(-C.x,-C.y);
+    if (this.waves) this.sound(g,S,at,shapes,on);
+    for (const k of [3,2,1]) this.lathe(g,at[k],shapes[k],g => { this.bore(g,shapes[k],COL[k],S.env[k],this.ph[k]); this.reed(g,k,S.env[k],this.ph[k]); });
+    this.cords(g,at,on);
+    this.lathe(g,at.blow,BLOW,g => { this.bore(g,BLOW,'',0,0); this.valve(g,S); });
+    this.lathe(g,at[0],CHANTER,g => { this.bore(g,CHANTER,COL[0],S.env[0],this.ph[0],1); this.reed(g,0,S.env[0],this.ph[0]); this.fingers(g,S,dt); });
+    this.bag(g,at.k,dpr); if (this.xray > .02 && !reduce) this.flow(g,S,at,shapes,on,dt); else if (this.xray > .02) this.flow(g,S,at,shapes,on,0);
+    g.restore();
+    if (this.lab > .02) this.labels(g,scr,on,at,shapes,w,h,S);
+    if (this.tag === 'bag') this.chart(g,S,w,h,dt);
+  }
+  valve(g,S){ if (this.xray < .02) return; g.save(); g.globalAlpha = this.xray; g.translate(-31,-8.5); g.rotate(-(.06+S.breath*1.05)); g.fillStyle = '#8c4a24'; g.strokeStyle = '#4d2611'; g.lineWidth = .8; g.beginPath(); g.rect(-1.6,-1,3.2,19); g.fill(); g.stroke(); g.restore(); }
+  fingers(g,S,dt){
+    const want = COVER[S.sounding], f = reduce ? 1 : Math.min(1,dt*32), dot = (i,t,y,r) => {
+      const v = this.cover[i] += (want[i]-this.cover[i])*f;
+      g.fillStyle = '#050404'; g.beginPath(); g.ellipse(t,y,r,r*.92,0,0,TAU); g.fill(); g.strokeStyle = 'rgba(214,190,160,.65)'; g.lineWidth = .9; g.stroke();
+      if (v > .03){ g.globalAlpha = Math.min(1,v*1.4); g.fillStyle = COL[0]; g.beginPath(); g.ellipse(t,y,(r+3.4)*(1.35-.35*v),(r+3.4)*(1.35-.35*v),0,0,TAU); g.fill(); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(t-1.6,y+2,2.6,1.7,0,0,TAU); g.fill(); g.globalAlpha = 1; } };
+    HOLES.forEach((t,i) => dot(i+1,t,i === 6 ? -3 : 0,3.6)); dot(0,131,-12.5,3);
+    g.fillStyle = '#050404'; for (const y of [-13,13]){ g.beginPath(); g.ellipse(VENT,y,4.4,2.2,0,0,TAU); g.fill(); g.strokeStyle = 'rgba(214,190,160,.55)'; g.stroke(); }
+  }
+  bag(g,k){
+    const x = this.xray, solid = 1-.9*x; this.bagPath(g,k); g.save();
+    if (x > .02){ g.globalAlpha = x*.5; g.fillStyle = '#f3dfb4'; g.fill(); g.globalAlpha = 1; }
+    if (!this.pat){ this.pat = g.createPattern(cloth,'repeat'); }
+    this.pat.setTransform(new DOMMatrix().rotate(-9).scale(1.05,1.05*(.75+.25*this.inf)));
+    g.globalAlpha = solid; g.fillStyle = this.pat; g.fill(); g.clip();
+    /* form: lit from the upper left, with a crease or two when the bag goes slack */
+    let s = g.createRadialGradient(-70,-70*k,10,-10,10,330); s.addColorStop(0,'rgba(255,250,232,.42)'); s.addColorStop(.35,'rgba(255,250,232,.06)'); s.addColorStop(.72,'rgba(6,12,12,.34)'); s.addColorStop(1,'rgba(4,8,8,.78)'); g.fillStyle = s; g.fillRect(-380,-180,720,380);
+    const slack = 1-this.inf+this.dent*.35; g.lineCap = 'round';
+    for (const [x0,y0,x1,y1,b] of [[-176,-30,-120,60,14],[60,-70,120,30,-22],[170,-60,210,40,-16],[-40,-60,-30,50,10],[-268,20,-206,60,8]]){ g.strokeStyle = `rgba(3,8,8,${.12+.3*slack})`; g.lineWidth = 7+slack*8; g.beginPath(); g.moveTo(x0,y0*k); g.quadraticCurveTo((x0+x1)/2+b*2,(y0*k+y1)/2,x1,y1); g.stroke(); }
+    g.restore(); g.save(); g.lineWidth = 5; g.globalAlpha = Math.max(.75,solid); g.strokeStyle = '#8f1a27'; this.bagPath(g,k); g.stroke(); g.lineWidth = 1.4; g.strokeStyle = 'rgba(255,214,200,.5)'; g.setLineDash([5,4]); g.stroke(); g.restore();
+  }
+  cords(g,at,on){
+    const s = reduce ? 0 : Math.sin(this.t*1.7)*5, A = on(at[3],340,0), B = on(at[2],318,0), D = on(at[1],318,0); g.save(); g.lineCap = 'round';
+    for (const [c,wd,o] of [['#0f3f31',6.5,0],['#c22b39',2.4,1.6]]){ g.strokeStyle = c; g.lineWidth = wd; for (const j of [0,20]){ g.beginPath(); g.moveTo(A[0],A[1]+j*.5+o); g.quadraticCurveTo((A[0]+B[0])/2+s,(A[1]+B[1])/2+72+j,B[0],B[1]+j*.5+o); g.quadraticCurveTo((B[0]+D[0])/2-s*.7,(B[1]+D[1])/2+82+j,D[0],D[1]+j*.5+o); g.stroke(); } }
+    for (const [x,y,l,q] of [[D[0]+17,D[1]+8,74,1],[D[0]+26,D[1]+10,100,-.7]]){ const ex = x+s*q+8, ey = y+l; g.strokeStyle = '#0f3f31'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(x-8,y-4); g.quadraticCurveTo(x+8,y+l*.4,ex,ey); g.stroke(); g.fillStyle = '#c22b39'; g.beginPath(); g.ellipse(ex,ey+4,6.5,7.5,0,0,TAU); g.fill(); g.strokeStyle = '#0f3f31'; g.lineWidth = 2; g.beginPath(); for (let i=-3;i<=3;i++){ g.moveTo(ex+i*1.4,ey+9); g.lineTo(ex+i*2.6+s*q*.3,ey+33); } g.stroke(); }
+    for (const [p,t] of [[at[3],340],[at[2],318],[at[1],318]]){ const [x,y] = on(p,t); g.save(); g.translate(x,y); g.rotate(p.a); g.fillStyle = '#0f3f31'; g.fillRect(-4,-17,15,34); g.fillStyle = '#c22b39'; g.fillRect(2,-17,3,34); g.restore(); }
+    g.restore();
+  }
+  /* wavelengths leaving the pipes, to scale with each other: the bass rings are twice as far apart */
+  sound(g,S,at,shapes,on){
+    g.save(); g.lineCap = 'round'; const loud = this.tag === 'sound' ? 1.45 : 1;
+    for (let k=0;k<4;k++){
+      const env = S.env[k]*(1-this.xray*.65); if (env < .03) continue; const gap = 476/S.f[k]*23, sp = reduce ? 0 : this.t*46, R = [205,310,310,400][k]*loud;
+      const hole = k ? 0 : COVER[S.sounding].indexOf(0,1), c = k ? on(at[k],shapes[k].len-6) : on(at[0],hole < 1 ? VENT : HOLES[hole-1]);
+      for (let r=(sp%gap)+14;r<R;r+=gap){ const u = r/R; g.globalAlpha = env*Math.pow(1-u,1.35)*.72*loud*.9*Math.min(1,(r-10)/24); g.strokeStyle = COL[k]; g.lineWidth = 3-u*1.3;
+        if (k){ g.beginPath(); g.arc(c[0],c[1],r,at[k].a-.72,at[k].a+.72); g.stroke(); } else for (const d of [0,Math.PI]){ g.beginPath(); g.arc(c[0],c[1],r,d-.5+.14,d+.5+.14); g.stroke(); } }
+    }
+    g.restore();
+  }
+  flow(g,S,at,shapes,on,dt){
+    const go = S.breath, rnd = Math.random, live = [0,1,2,3].filter(k => S.live[k]); g.save(); g.globalAlpha = this.xray*.9; g.fillStyle = '#c67a05'; g.beginPath(); let wait = 0;
+    const top = -96*at.k, rad = 2.1;
+    for (const p of this.air){
+      if (p.m < 0){ if (go > .2 && rnd() < dt*1.1*go){ p.m = 0; p.s = 342; p.o = rnd()*2-1; } wait++; continue; }
+      let x, y;
+      if (p.m === 0){ p.s -= dt*(260+80*p.o)*(go > .1 ? go : 0); [x,y] = on(at.blow,p.s,p.o*3.4); if (p.s < -36){ if (go < .1){ p.m = -1; continue; } p.m = 1; p.x = x; p.y = y; p.vx = 60; p.vy = 70; p.k = -1; } }
+      else if (p.m === 1){
+        if (p.k >= 0 && !S.live[p.k]) p.k = -1; if (live.length && p.k < 0 && rnd() < dt*.3) p.k = live[Math.floor(rnd()*live.length)];
+        { const j = 260*Math.sqrt(dt); p.vx += (rnd()-.5)*j; p.vy += (rnd()-.5)*j; } const tg = p.k >= 0 && S.live[p.k] ? on(at[p.k],-30) : null;
+        if (tg){ const dx = tg[0]-p.x, dy = tg[1]-p.y, d = Math.hypot(dx,dy); p.vx += dx/d*170*dt; p.vy += dy/d*170*dt; if (d < 17){ p.m = 2; p.s = -28; p.o = rnd()*2-1; } }
+        p.vx *= 1-dt*1.3; p.vy *= 1-dt*1.3; p.x += p.vx*dt; p.y += p.vy*dt;
+        const u = p.x < -190, lo = u ? 100+(-190-p.x)*.2 : 92*(.62+.38*this.inf)-Math.max(0,p.x-150)*.45, hi = u ? -44*at.k+(-190-p.x)*1.1 : top+22+Math.max(0,p.x-120)*.34+this.dent*18;
+        if (p.y > lo){ p.y = lo; p.vy = -Math.abs(p.vy)*.6; } if (p.y < hi && !(tg && Math.abs(tg[0]-p.x) < 14)){ p.y = hi; p.vy = Math.abs(p.vy)*.6; } if (p.x > 270){ p.x = 270; p.vx = -Math.abs(p.vx); } if (p.x < -316){ p.x = -316; p.vx = Math.abs(p.vx); }
+        x = p.x; y = p.y;
+      } else { if (!S.live[p.k]){ p.m = -1; continue; } p.s += dt*(p.k ? 210 : 170)*(1+.25*p.o); const sh = shapes[p.k]; if (p.s > sh.len+30){ p.m = -1; continue; } [x,y] = on(at[p.k],p.s,p.o*(p.k ? 4 : p.s < 66 ? 5 : 1.4+p.s/60)); }
+      g.moveTo(x+rad,y); g.arc(x,y,rad,0,TAU);
+    }
+    g.fill(); g.restore();
+  }
+  labels(g,scr,on,at,sh,w,h,S){
+    const small = w < 520, L = {
+      all:[['Blowpipe',on(at.blow,130),-1],['Bag',[210,40],1],['Chanter',on(at[0],240),1],['Bass drone',on(at[3],620),-1],['Tenor drones',on(at[1],330),1]],
+      blow:[['One-way valve',on(at.blow,-26),1],['From the piper',on(at.blow,150),1]],
+      drones:[['Tongue',on(at[2],34,-7),-1],['Stock',on(at[2],46,18),1]],
+      chanter:[['Double reed',on(at[0],26,-6),1],['Stock',on(at[0],40,18),-1],['Chanter begins',on(at[0],98,-12),1]]
+    }[this.tag]||[];
+    g.save(); g.globalAlpha = this.lab; const s = small ? 14 : 16;
+    if (this.tag === 'bag'){ const p = this.dent, [x,y] = scr(150,-120*at.k+p*16); g.strokeStyle = g.fillStyle = INK; g.lineWidth = 2.5; for (const o of [-26,0,26]){ const y1 = y-12+o*.18, y0 = y1-16-p*34; g.globalAlpha = this.lab*(.3+.7*p); g.beginPath(); g.moveTo(x+o,y0); g.lineTo(x+o,y1-7); g.stroke(); g.beginPath(); g.moveTo(x+o-6,y1-9); g.lineTo(x+o+6,y1-9); g.lineTo(x+o,y1); g.fill(); } g.globalAlpha = this.lab; const far = x+44+112 > w; text(g,p > .6 ? 'Arm squeezes' : 'Arm eases',far ? w-6 : x+44,far ? y-74 : y-34,{ s, w:600, a:far ? 'right' : 'left' }); }
+    for (const [t,p,side] of L){ const [x,y] = scr(p[0],p[1]), ln = small ? 26 : 46; g.strokeStyle = INK; g.lineWidth = 1.2; g.font = `600 ${s}px ${LABEL}`; const tw = g.measureText(t).width+12, ex = clamp(x+side*(ln+18),side < 0 ? tw : 0,side > 0 ? w-tw : w);
+      g.beginPath(); g.moveTo(x,y); g.lineTo(ex,y-10); g.stroke(); g.fillStyle = PAPER; g.beginPath(); g.arc(x,y,3.6,0,TAU); g.fill(); g.stroke(); text(g,t,ex+side*6,y-6,{ a:side < 0 ? 'right' : 'left', s, w:600 }); }
+    g.restore();
+  }
+  chart(g,S,w,h,dt){
+    const T = trace;
+    if (reduce && T.length < 300) for (let i=0;i<300;i++){ T.push([+(i%110 < 52),6.75+.12*Math.sin(i/9)]); }
+    const x0 = Math.max(16,w*.06), x1 = w-x0, small = h < 520, H = small ? 34 : 54, yb = h-(small ? 14 : 34), ya = yb-H-(small ? 26 : 40), px = i => x1-(T.length-1-i)/329*(x1-x0);
+    const top = ya-H-60, fade = g.createLinearGradient(0,top,0,top+44); fade.addColorStop(0,'rgba(243,245,242,0)'); fade.addColorStop(1,PAPER); g.fillStyle = fade; g.fillRect(0,top,w,h);
+    g.strokeStyle = RULE; g.lineWidth = 1; g.beginPath(); for (const y of [ya,yb]){ g.moveTo(x0,y+.5); g.lineTo(x1,y+.5); } g.stroke();
+    g.beginPath(); g.moveTo(px(0),ya); T.forEach((v,i) => g.lineTo(px(i),ya-v[0]*H*.8)); g.lineTo(x1,ya); g.closePath(); g.fillStyle = 'rgba(189,116,7,.28)'; g.fill(); g.strokeStyle = '#bd7407'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); T.forEach((v,i) => g[i ? 'lineTo' : 'moveTo'](px(i),yb-v[1]/8*H)); g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke();
+    text(g,'Breath into the bag',x0,ya-H+2,{ s:13, w:600 }); text(g,`Pressure in the bag, ${S.P.toFixed(1)} kPa`,x0,yb-H-4,{ s:13, w:600 });
+  }
+}
+const CAM = { hero:{ x:18,y:-222,w:960,h:1560,r:4 }, all:{ x:0,y:-190,w:1040,h:1480 }, blow:{ x:-218,y:-110,w:330,h:330,r:8 }, bag:{ x:-10,y:-30,w:760,h:470 }, drones:{ x:30,y:-122,w:310,h:240,r:12 }, chanter:{ x:-318,y:168,w:190,h:230,r:-6 }, sound:{ x:0,y:-260,w:1160,h:1640 }, play:{ x:0,y:-200,w:900,h:1440,r:3 } };
+const hero = new Rig($('#cHero'),{ cam:CAM.hero }), walk = new Rig($('#cWalk'),{ cam:CAM.all, lab:1 }), stage = new Rig($('#cPlay'),{ cam:CAM.play, who:'play' });
+
+/* ── which step of the walk is under the eye ── */
+const steps = $$('.steps li'); let cur = -1;
+const tall = matchMedia('(max-width:900px) and (orientation:portrait)');
+function follow(){
+  const line = innerHeight*(tall.matches ? .86 : .62); let i = 0; steps.forEach((s,j) => { if (s.getBoundingClientRect().top < line-(tall.matches ? 0 : innerHeight*.1)) i = j; });
+  if (i === cur) return; cur = i; steps.forEach((s,j) => s.classList.toggle('on',j === i)); const k = steps[i].dataset.cam; walk.to(CAM[k],k === 'all' || k === 'sound' ? 0 : 1,k !== 'sound',k); walk.waves = k === 'sound' || k === 'all' ? 1 : 0; dirty = true;
+}
+let dirty = true;
+
+/* ═════════ figure: the reed ═════════
+   A true (if tiny) simulation: two pulses trains in a tube, a valve at one end that obeys the
+   flow curve beneath it, and an open end that turns pressure upside down. */
+const PC = 10.2, reed = (() => {
+  const N = 120, R = new Float32Array(N), L = new Float32Array(N); let acc = 0, open = 1, since = 0, run = !reduce, amp = 0, was = 1, first = 0;
+  const U = d => d <= 0 || d >= 1 ? 0 : (1-d)*Math.sqrt(d);
+  const step = G => {
+    const back = L[0]; let a = 2*back-.01, b = G+.001, p = G; if (2*back >= G) p = 2*back; else { a = 2*back; for (let i=0;i<22;i++){ p = (a+b)/2; if (p-2*back-1.05*U(G-p) > 0) b = p; else a = p; } }
+    const far = R[N-1]; for (let i=N-1;i;i--) R[i] = R[i-1]; for (let i=0;i<N-1;i++) L[i] = L[i+1]; R[0] = p-back; L[N-1] = (G < 1 ? -.965 : -.55)*(far*.8+first*.2); first = far;
+    open += (clamp(1-(G-p),0,1)-open)*.5; const now = open > .5 ? 1 : 0; if (now !== was){ was = now; since = 0; } else since++; amp = Math.max(amp*.9985,Math.abs(p-G/2)*2/G*(since < 3*N ? 1 : 0));
+  };
+  const kick = () => { for (let i=0;i<N;i++) R[i] += .1; };
+  let P = 6.8; for (let i=0;i<2600;i++) step(P/PC);
+  const say = $('#rPhase'); let last = '';
+  return { get run(){ return run; }, set run(v){ run = v; }, set P(v){ P = v; if (v/PC > .36 && v < PC && amp < .4) kick(); }, get P(){ return P; }, get dp(){ return P/PC; },
+    draw(dt){
+      const c = fit($('#cReed')); if (!c) return; const { g, w, h } = c, G = P/PC; if (run){ acc += dt*4*N/2.5; while (acc >= 1){ step(G); acc--; } }
+      const small = w < 620, bagw = clamp(w*.2,84,220), x0 = bagw, x1 = w-(small ? 30 : 90), cy = h*.5, r = clamp(h*.13,24,40), sx = (x1-x0)/N;
+      /* the bag end */
+      const gr = g.createLinearGradient(0,0,x0,0); gr.addColorStop(0,`rgba(189,116,7,${.12+G*.42})`); gr.addColorStop(1,`rgba(189,116,7,${.16+G*.5})`); g.fillStyle = gr; g.beginPath(); g.moveTo(0,cy-r*2.5); g.quadraticCurveTo(x0*.72,cy-r*2.7,x0-14,cy-r-8); g.lineTo(x0-14,cy+r+8); g.quadraticCurveTo(x0*.72,cy+r*2.7,0,cy+r*2.5); g.closePath(); g.fill();
+      text(g,'Bag',4,cy+4,{ s:15, w:600, halo:0 });
+      /* two lanes: the pulse going out above, the one coming back below */
+      g.fillStyle = '#fff'; g.fillRect(x0,cy-r,x1-x0,r*2);
+      for (let i=0;i<N;i++){ const k = 1.9/(G||1); g.fillStyle = heat(R[i]*k,.82); g.fillRect(x0+i*sx,cy-r,sx+.7,r); g.fillStyle = heat(L[i]*k,.82); g.fillRect(x0+i*sx,cy,sx+.7,r); }
+      g.fillStyle = 'rgba(243,245,242,.9)'; g.fillRect(x0,cy-1,x1-x0,2);
+      /* specks of air crowd together where the pressure is high */
+      g.fillStyle = 'rgba(22,33,29,.42)'; g.beginPath(); for (let j=0;j<(small ? 90 : 200);j++){ const u = (j*.61803)%1, i = Math.min(N-1,Math.floor(u*N)), v = (j*.7549)%1; let s = 0; for (let q=i;q<Math.min(N,i+26);q+=2) s += (R[q]+L[q]); const x = x0+u*(x1-x0)-s*sx*.42, y = cy+(v-.5)*r*1.74; if (x > x0+6 && x < x1){ g.moveTo(x+1.3,y); g.arc(x,y,1.3,0,TAU); } } g.fill();
+      const arrow = (x,y,d,l) => { g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(x,y); g.lineTo(x+d*l,y); g.moveTo(x+d*(l-7),y-5); g.lineTo(x+d*l,y); g.lineTo(x+d*(l-7),y+5); g.stroke(); }, mx = (x0+x1)/2;
+      /* walls */
+      g.fillStyle = '#1d1613'; for (const s of [-1,1]) g.fillRect(x0,s < 0 ? cy-r-11 : cy+r,x1-x0,11);
+      g.fillStyle = '#e6dbc1'; for (const s of [-1,1]) g.fillRect(x1-9,s < 0 ? cy-r-16 : cy+r,9,16);
+      /* the reed itself: a door, hinged at the top */
+      const gap = r*1.75*open, ang = open*.62; g.fillStyle = '#1d1613'; g.fillRect(x0-12,cy-r-11,14,11); g.fillRect(x0-12,cy+r,14,11);
+      g.save(); g.translate(x0-3,cy-r+1); g.rotate(ang); const cane = g.createLinearGradient(-6,0,6,0); cane.addColorStop(0,'#a87c33'); cane.addColorStop(.4,'#f4d999'); cane.addColorStop(1,'#c79a48'); g.fillStyle = cane; g.strokeStyle = '#6e4d1b'; g.beginPath(); g.moveTo(-6,-2); g.lineTo(6,-2); g.lineTo(3.4,r*2-1); g.lineTo(-3.4,r*2-1); g.closePath(); g.fill(); g.stroke(); g.restore();
+      text(g,'Reed',x0-4,cy-r-24,{ a:'center', s:15, w:600 }); text(g,small ? 'Open' : 'Open end',x1-4,cy-r-24,{ a:'center', s:15, w:600 });
+      text(g,'Going out',mx,cy-r-24,{ a:'right', s:14, w:500, c:SOFT }); arrow(mx+10,cy-r-29,1,34); text(g,'Coming back',mx,cy+r+36,{ a:'right', s:14, w:500, c:SOFT }); arrow(mx+44,cy+r+31,-1,34);
+      if (!small){ g.fillStyle = heat(1,.82); g.fillRect(x0+4,h-16,14,14); text(g,'high pressure',x0+25,h-4,{ s:13.5, w:400, c:SOFT, halo:0 }); g.fillStyle = heat(-1,.82); g.fillRect(x0+130,h-16,14,14); text(g,'low pressure',x0+151,h-4,{ s:13.5, w:400, c:SOFT, halo:0 }); }
+      const m = G >= 1 ? 'Pinned shut. Nothing moves.' : amp < .35 ? 'Hissing. The reed hangs half open and the pipe never catches.' : was ? (since < N*1.02 ? 'Door open. High pressure runs for the far end.' : 'It meets the open air and comes back inverted.') : (since < N*1.02 ? 'Door shut. The low pulse runs back down the pipe.' : 'It returns high, to shove the door open.');
+      if (m !== last){ last = m; say.textContent = m; }
+    } };
+})();
+function drawFlow(){
+  const c = fit($('#cFlow')); if (!c) return; const { g, w, h } = c, x0 = 6, x1 = w-10, yb = h-34, H = yb-30, U = d => (1-d)*Math.sqrt(d)/.385, px = d => x0+d*(x1-x0)/1.13, now = reed.dp;
+  g.fillStyle = '#e3e9e5'; g.fillRect(px(1/3),12,px(1)-px(1/3),yb-12);
+  g.beginPath(); for (let i=0;i<=120;i++){ const d = i/120; g[i ? 'lineTo' : 'moveTo'](px(d),yb-U(d)*H); } g.strokeStyle = INK; g.lineWidth = 2.5; g.stroke(); g.beginPath(); g.moveTo(px(1),yb); g.lineTo(px(1.13),yb); g.stroke();
+  g.strokeStyle = RULE; g.lineWidth = 1; g.beginPath(); g.moveTo(x0,yb+.5); g.lineTo(x1,yb+.5); g.stroke();
+  text(g,'Air through the reed',x0,20,{ s:13.5, w:600, halo:0 }); text(g,w < 420 ? 'can sing' : 'here it can sing',px(1)-8,30,{ a:'right', s:13.5, w:500, halo:0, c:SOFT }); text(g,'gentle',x0,h-12,{ s:13, w:400, c:SOFT, halo:0 }); text(g,'reed pinned shut',px(1.13),h-12,{ s:13, w:400, c:SOFT, a:'right', halo:0 }); if (w > 420) text(g,'bag pressure',px(.5),h-12,{ s:13, w:400, c:SOFT, a:'center', halo:0 });
+  const d = Math.min(1.12,now), y = yb-(d < 1 ? U(d)*H : 0); g.fillStyle = PAPER; g.beginPath(); g.arc(px(d),y,10,0,TAU); g.fill(); g.fillStyle = '#bd7407'; g.beginPath(); g.arc(px(d),y,7,0,TAU); g.fill();
+}
+const sq = $('#sq');
+sq.oninput = () => { reed.P = +sq.value; const d = reed.dp; $('#oSq').textContent = `${(+sq.value).toFixed(1)} kPa`; $('#nSq').textContent = d < .36 ? 'Too gentle. Air leaks through and the reed never starts to swing.' : d < .86 ? 'Comfortable. The reed swings wide and the drone holds.' : d < 1 ? 'Nearly pinned. The reed can still swing, but there is not much air left to work with.' : 'Too hard. The door is pressed flat and the drone goes silent.'; dirty = true; }; sq.oninput();
+$('#rRun').onclick = e => { reed.run = !reed.run; run(); }; const run = () => { const b = $('#rRun'); b.setAttribute('aria-pressed',reed.run); b.textContent = reed.run ? 'Pause' : 'Run'; }; run();
+
+/* ═════════ figure: length ═════════ */
+const len = $('#len'), LN = { cone:0, L:360, ph:0 };
+const NAMES = ['C','C sharp','D','E flat','E','F','F sharp','G','A flat','A','B flat','B'];
+const freq = () => (LN.cone ? 476 : 238)*360/LN.L;
+function setLen(){
+  LN.L = +len.value; const f = freq(), m = 69+12*Math.log2(f/440), n = Math.round(m); $('#oLen').textContent = `${(LN.L/10).toFixed(1)} cm`; $('#lHz').textContent = `${Math.round(f)} Hz`;
+  $('#lNote').textContent = `${LN.cone ? 'Half' : 'A quarter'} of a wave fits inside. Nearest piano note: ${NAMES[n%12]}${n < 60 ? ' below middle C' : n < 72 ? ' above middle C' : ', an octave above middle C'}${n < 48 ? ', an octave down' : ''}.`;
+  if (au.owner === 'len') tell({ on:LN.cone ? [1,0,0,0] : [0,1,0,0], slide:[LN.L-360,LN.L-360,0,0] }); dirty = true;
+}
+len.oninput = setLen; $$('[data-len]').forEach(b => b.onclick = () => { len.value = b.dataset.len; pick(0); });
+const pick = c => { LN.cone = c; $$('[data-bore]').forEach(b => b.setAttribute('aria-pressed',+b.dataset.bore === c)); setLen(); }; $$('[data-bore]').forEach(b => b.onclick = () => pick(+b.dataset.bore));
+$('#lPlay').onclick = () => au.owner === 'len' ? stop() : start('len',{ on:LN.cone ? [1,0,0,0] : [0,1,0,0], slide:[LN.L-360,LN.L-360,0,0], finger:1 });
+function drawLen(dt){
+  const c = fit($('#cLen')); if (!c) return; const { g, w, h } = c, k = (w-20)/840, L = LN.L*k, x0 = 8, cy = h*.27, col = LN.cone ? COL[0] : COL[1]; if (!reduce) LN.ph += dt*TAU*Math.min(3,freq()/170); const s = reduce ? 1 : Math.sin(LN.ph);
+  const r = u => LN.cone ? 3+u*(L*.028+7) : 9, amp = u => LN.cone ? (u ? Math.sin(Math.PI*u)/(Math.PI*u) : 1) : Math.cos(Math.PI/2*u), M = h*.17;
+  g.beginPath(); for (let i=0;i<=60;i++){ const u = i/60; g[i ? 'lineTo' : 'moveTo'](x0+u*L,cy-r(u)-amp(u)*M); } for (let i=60;i>=0;i--){ const u = i/60; g.lineTo(x0+u*L,cy+r(u)+amp(u)*M); } g.closePath(); g.globalAlpha = .16; g.fillStyle = col; g.fill(); g.globalAlpha = 1;
+  g.beginPath(); for (let i=0;i<=60;i++){ const u = i/60; g[i ? 'lineTo' : 'moveTo'](x0+u*L,cy-r(u)); } for (let i=60;i>=0;i--){ const u = i/60; g.lineTo(x0+u*L,cy+r(u)); } g.closePath(); g.fillStyle = '#fff'; g.fill(); const p = g.createLinearGradient(x0,0,x0+L,0); for (let i=0;i<=8;i++) p.addColorStop(i/8,heat(amp(i/8)*s,.75)); g.fillStyle = p; g.fill();
+  g.strokeStyle = '#1d1613'; g.lineWidth = 5; for (const q of [-1,1]){ g.beginPath(); for (let i=0;i<=30;i++){ const u = i/30; g[i ? 'lineTo' : 'moveTo'](x0+u*L,cy+q*(r(u)+2)); } g.stroke(); } g.lineWidth = 6; g.beginPath(); g.moveTo(x0,cy-r(0)-4); g.lineTo(x0,cy+r(0)+4); g.stroke();
+  g.strokeStyle = SOFT; g.lineWidth = 1; g.beginPath(); for (let mm=0;mm<=800;mm+=100){ const x = x0+mm*k; g.moveTo(x+.5,h*.56); g.lineTo(x+.5,h*.56+(mm%200 ? 4 : 8)); } g.moveTo(x0,h*.56); g.lineTo(x0+800*k,h*.56); g.stroke(); for (let mm=0;mm<=800;mm+=200) text(g,mm ? `${mm/10} cm` : '0',x0+mm*k,h*.56+22,{ s:12.5, w:400, c:SOFT, a:mm ? 'center' : 'left', halo:0 });
+  /* overtones on a common frequency axis, 0 to 3 kHz */
+  const yb = h-20, H = h*.44-64, f = freq(); g.strokeStyle = RULE; g.beginPath(); g.moveTo(x0,yb+.5); g.lineTo(w-6,yb+.5); g.stroke(); for (let n=1;n*f<3000;n++){ const odd = n%2, a = LN.cone ? 1/Math.pow(n,.55) : odd ? 1/Math.pow(n,.6) : 0, x = x0+n*f/3000*(w-20); g.fillStyle = col; if (a) g.fillRect(x-2,yb-a*H,4,a*H); else { g.strokeStyle = SOFT; g.beginPath(); g.arc(x,yb-5,2.6,0,TAU); g.stroke(); } }
+  text(g,LN.cone ? 'Overtones: all of them' : 'Overtones: mostly the odd ones',w-8,yb-H+2,{ a:'right', s:13.5, w:600 }); text(g,'0',x0,h-4,{ s:12.5, w:400, c:SOFT, halo:0 }); text(g,'3,000 Hz',w-8,h-4,{ s:12.5, w:400, c:SOFT, a:'right', halo:0 });
+}
+
+/* ═════════ figure: the scale, and gracenotes ═════════ */
+const scale = $('#scale');
+[...NOTES].map((n,i) => [n,i]).reverse().forEach(([n,i]) => { const li = document.createElement('li'); li.innerHTML = `<button data-n="${i}"><span>${n[0]}</span><span class="ra">${n[1] === '1/1' ? '1' : n[1] === '2/1' ? '2' : n[1]}</span><span class="tr" style="--x:${72+n[2]*1.6}%"></span><span class="ce">${n[2] > 0 ? '+' : n[2] < 0 ? '−' : ''}${Math.abs(n[2])}</span></button>`; scale.append(li); });
+scale.onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; if (au.owner === 'scale') tell({ finger:n }); else start('scale',{ on:[1,1,1,1], finger:n }); };
+const GX = { with:0, t:-1, len:3.4 };
+const gseq = k => k ? [0,1,2,3].flatMap(i => i ? [[7,.045,i,1],[1,.805,i]] : [[1,.85,0]]) : [[1,3.4,0]];
+function grace(k){ GX.with = k; GX.t = -1; $('#g0').classList.toggle('on',!k); $('#g1').classList.toggle('on',!!k); $('#gSay').textContent = k ? 'Four notes, divided by three flicks.' : 'Four notes on paper. One note in the ear.'; dirty = true; }
+[0,1].forEach(k => $('#g'+k).onclick = async () => { grace(k); const cold = !au.owner; if (await start('grace',{ on:[1,1,1,1], finger:1 })){ GX.arm = 1; later(cold ? 1500 : 250,() => au.send({ play:gseq(k) })); } });
+grace(1);
+function drawGrace(dt){
+  const c = fit($('#cGrace')); if (!c) return; const { g, w, h } = c, S = au.owner === 'grace' ? au.S : null; if (S && S.playing && S.beat >= 0 && GX.arm){ GX.t = 0; GX.arm = 0; } if (GX.t >= 0){ GX.t += dt; if (GX.t > GX.len+.5){ GX.t = -1; if (au.owner === 'grace') stop(); } }
+  const x0 = w < 520 ? 58 : 78, x1 = w-8, lo = h-34, hi = 26, px = t => x0+t/GX.len*(x1-x0); g.strokeStyle = RULE; g.lineWidth = 1; g.beginPath(); for (const y of [lo,hi]){ g.moveTo(x0,y+.5); g.lineTo(x1,y+.5); } g.stroke(); text(g,'High G',0,hi+5,{ s:13.5, halo:0, w:400, c:SOFT }); text(g,'Low A',0,lo+5,{ s:13.5, halo:0, w:400, c:SOFT });
+  let t = 0; g.lineCap = 'butt'; for (const [n,d] of gseq(GX.with)){ const y = n === 7 ? hi : lo; g.strokeStyle = n === 7 ? NOTES[7][3] : COL[0]; g.lineWidth = n === 7 ? 5 : 11; g.beginPath(); g.moveTo(px(t),y); g.lineTo(Math.max(px(t)+4,px(t+d)-(GX.with && n !== 7 ? 0 : 0)),y); g.stroke(); if (n === 7){ g.strokeStyle = NOTES[7][3]; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px(t),lo); g.lineTo(px(t),hi); g.moveTo(px(t+d),lo); g.lineTo(px(t+d),hi); g.stroke(); } t += d; }
+  for (let i=0;i<4;i++) text(g,String(i+1),px(i*.85+.42),h-6,{ a:'center', s:13.5, w:600, halo:0, c:GX.with ? INK : '#8b9690' }); if (GX.t >= 0 && GX.t <= GX.len){ g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.moveTo(px(GX.t),8); g.lineTo(px(GX.t),h-22); g.stroke(); }
+}
+
+/* ═════════ figure: beating ═════════ */
+const beat = $('#beat'), BT = { d:0, ph:0, hist:[] };
+beat.oninput = () => { const s = +beat.value; BT.f2 = 238*360/(360+s); BT.d = BT.f2-238; const n = Math.abs(BT.d); $('#oBeat').textContent = Math.abs(s) < .05 ? 'level' : `${Math.abs(s).toFixed(1)} mm too ${s > 0 ? 'long' : 'short'}`; $('#bSay').textContent = n < .12 ? 'Locked. Two pipes, one sound.' : n < 1 ? `Nearly. One slow throb every ${(1/n).toFixed(1)} seconds.` : `${n.toFixed(1)} throbs a second. The slide is ${s > 0 ? 'too long, so it sounds flat' : 'too short, so it sounds sharp'}.`; if (au.owner === 'beat') tell({ slide:[0,0,s,0] }); dirty = true; };
+beat.oninput(); $('#bPlay').onclick = () => au.owner === 'beat' ? stop() : start('beat',{ on:[0,1,1,0], slide:[0,0,+beat.value,0], steady:.98 });
+function drawBeat(dt){
+  const c = fit($('#cBeat')); if (!c) return; const { g, w, h } = c, d = au.owner === 'beat' && au.S && au.S.live[1] ? au.S.f[2]-au.S.f[1] : BT.d; BT.ph += TAU*d*dt; const H = BT.hist; H.push([Math.abs(Math.cos(BT.ph/2)),dt]); let tot = 0; for (let i=H.length;i--;){ tot += H[i][1]; if (tot > 4.2){ H.splice(0,i); break; } }
+  if (reduce || H.length < 4){ H.length = 0; for (let i=0;i<240;i++) H.push([Math.abs(Math.cos(Math.PI*BT.d*i/60)),1/60]); }
+  const y1 = h*.27, A = h*.15, y2 = h*.76, B = h*.17, cyc = 5, wv = (o,col,lw) => { g.beginPath(); for (let x=0;x<=w;x+=3) g[x ? 'lineTo' : 'moveTo'](x,y1-Math.sin(x/w*TAU*cyc+o)*A); g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+  wv(0,COL[1],3); wv(BT.ph,COL[2],3); text(g,'The two waves, close up',0,14,{ s:13.5, w:600 }); text(g,'What you hear, over the last four seconds',0,y2-B-10,{ s:13.5, w:600 });
+  g.beginPath(); let t = 0; const pt = []; for (let i=H.length;i--;){ pt.push([w-t/4*w,H[i][0]]); t += H[i][1]; if (t > 4.1) break; } pt.forEach(([x,v],i) => g[i ? 'lineTo' : 'moveTo'](x,y2-v*B)); for (let i=pt.length;i--;) g.lineTo(pt[i][0],y2+pt[i][1]*B); g.closePath(); const q = g.createLinearGradient(0,y2-B,0,y2+B); q.addColorStop(0,COL[1]); q.addColorStop(1,COL[2]); g.fillStyle = q; g.fill();
+}
+
+/* ═════════ play ═════════ */
+const pads = $('#pads'); NOTES.forEach((n,i) => { const b = document.createElement('button'); b.dataset.n = i; b.style.setProperty('--n',n[3]); const m = n[0].match(/^(Low |High )?(\w)( sharp)?$/); b.innerHTML = `<small>${(m[1]||'').trim()||'&nbsp;'}</small>${m[2]}${m[3] ? '♯' : ''}`; b.setAttribute('aria-label',n[0]); pads.append(b); });
+const SHORT = ['Outside tenor','Middle tenor','Bass'], dr = $('#drones'); SHORT.forEach((s,i) => { const b = document.createElement('button'); b.className = 'bt'; b.style.setProperty('--c',COL[i+1]); b.innerHTML = `<i></i>${s}`; b.setAttribute('aria-pressed','true'); b.onclick = () => { const v = cfg.on[i+1] = cfg.on[i+1] ? 0 : 1; b.setAttribute('aria-pressed',!!v); push({ on:cfg.on }); }; dr.append(b); });
+const push = m => { mine.apply(m); if (au.owner === 'play') tell(m); dirty = true; };
+const strikePlay = tune => strikeIn('play',{ ...cfg, puff:0 },tune);
+async function press(n){
+  if (au.owner !== 'play'){ const w = au.owner; if (await start('play',{ ...cfg, finger:n })) mine.finger(n); return; }
+  const S = au.S; if (S && S.note === n && !S.playing) tell({ play:[[n === 7 ? 8 : 7,.045,-1,1]] }); else tell({ finger:n }); mine.finger(n);
+}
+let held = null, lastN = -1; pads.addEventListener('pointerdown',e => { const b = e.target.closest('button'); if (!b) return; e.preventDefault(); held = e.pointerId; lastN = +b.dataset.n; press(lastN); });
+addEventListener('pointermove',e => { if (e.pointerId !== held) return; const b = document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#pads button'); if (b && +b.dataset.n !== lastN){ lastN = +b.dataset.n; press(lastN); } }); for (const t of ['pointerup','pointercancel']) addEventListener(t,e => { if (e.pointerId === held) held = null; });
+pads.addEventListener('click',e => { if (e.detail === 0){ const b = e.target.closest('button'); if (b) press(+b.dataset.n); } });
+$('#pGo').onclick = () => au.owner === 'play' ? stop() : strikePlay(false);
+$('#pTune').onclick = () => { if (au.owner === 'play' && au.S && au.S.live[0]) tell({ play:au.S.beat >= 0 ? null : GRACE }); else strikePlay(true); };
+$('#pCut').onclick = e => { const v = stage.xgoal ? 0 : 1; stage.xgoal = v; e.currentTarget.setAttribute('aria-pressed',!!v); dirty = true; };
+$$('[data-slide]').forEach(r => { const k = +r.dataset.slide, o = $(`[data-s="${k}"]`), f = () => { cfg.slide[k] = +r.value; const v = +r.value; o.textContent = Math.abs(v) < .05 ? 'in tune' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)} mm`; push({ slide:cfg.slide }); }; r.oninput = f; f(); });
+const aim = $('#aim'), ner = $('#ner'); aim.oninput = () => { cfg.aim = +aim.value; $('#oAim').textContent = `${cfg.aim.toFixed(1)} kPa`; push({ aim:cfg.aim }); }; ner.oninput = () => { const v = +ner.value; cfg.steady = 1-v; $('#oNer').textContent = v < .12 ? 'pipe major' : v < .4 ? 'solid player' : v < .75 ? 'second year' : 'first parade'; push({ steady:cfg.steady }); }; aim.oninput(); ner.oninput();
+const blow = $('#blow'), puff = v => { if (cfg.auto || cfg.puff === v) return; cfg.puff = v; blow.classList.toggle('on',!!v); push({ puff:v }); };
+$$('[data-lungs]').forEach(b => b.onclick = () => { cfg.auto = +b.dataset.lungs; $$('[data-lungs]').forEach(q => q.setAttribute('aria-pressed',q === b)); blow.hidden = !!cfg.auto; cfg.puff = 0; push({ auto:cfg.auto, puff:0 }); });
+blow.addEventListener('pointerdown',e => { e.preventDefault(); try { blow.setPointerCapture(e.pointerId); } catch {} if (au.owner !== 'play') strikePlay(false); puff(1); }); for (const t of ['pointerup','pointercancel','lostpointercapture']) blow.addEventListener(t,() => puff(0)); blow.addEventListener('contextmenu',e => e.preventDefault());
+$$('[data-room]').forEach(b => b.onclick = () => { $$('[data-room]').forEach(q => q.setAttribute('aria-pressed',q === b)); room(+b.dataset.room); });
+let playSeen = false;
+addEventListener('keydown',e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape'){ stop(); return; } if (!playSeen || e.repeat && e.key !== ' ') return; const n = '123456789'.indexOf(e.key); if (n >= 0){ e.preventDefault(); press(n); } else if (e.key === ' ' && !cfg.auto && (e.target === document.body || e.target === blow || e.target.closest('.play'))){ e.preventDefault(); if (!e.repeat){ if (au.owner !== 'play') strikePlay(false); puff(1); } } });
+addEventListener('keyup',e => { if (e.key === ' ' && !cfg.auto){ if (cfg.puff) e.preventDefault(); puff(0); } }); addEventListener('blur',() => puff(0));
+let said = '';
+function status(){
+  const S = view('play'), on = au.owner === 'play' || au.owner === 'hero', sl = S.slide||cfg.slide, bt = Math.abs(S.f[1]-S.f[2]), bb = Math.abs(S.f[3]*2-S.f[1]); let m;
+  if (!on) m = 'The pipes are resting. Press a note or strike in.'; else if (S.V < .16 && !cfg.auto) m = 'The bag is nearly empty. Blow!'; else if (cfg.aim > 10 && !S.live[0] && S.P > 9) m = 'You have squeezed the reeds shut. Ease off.'; else if (S.P < 4.2 && S.V > .3 && !S.live[0] && cfg.aim < 5) m = S.live[1]||S.live[2]||S.live[3] ? 'The drones are up, but the chanter wants more pressure.' : 'Not enough pressure to wake a reed.'; else if (S.P > 8.8) m = 'Sharp and strained. The reeds are close to choking.'; else if (S.live[0] && S.P < 5.4) m = 'Sagging flat. A little more squeeze.'; else if (cfg.on[1] && cfg.on[2] && S.live[1] && S.live[2] && bt > .2) m = `The tenors are beating ${bt.toFixed(1)} times a second.`; else if (cfg.on[3] && cfg.on[1] && S.live[3] && bb > .2) m = `The bass is fighting the tenors, ${bb.toFixed(1)} times a second.`; else m = 'Steady. The drones are locked.';
+  if (m !== said){ said = m; $('#pSay').textContent = m; } const p = cfg.slide, a = 238*360/(360+p[1]), b = 238*360/(360+p[2]), d = 238*720/(720+p[3]); const w = Math.max(Math.abs(a-b),Math.abs(d-a),Math.abs(d-b)); const s = w < .12 ? 'All three agree.' : `Worst wobble: ${w.toFixed(1)} a second.`; if ($('#pBeat').textContent !== s) $('#pBeat').textContent = s;
+}
+
+/* ═════════ the loom: one thread every 90 milliseconds ═════════ */
+const loom = (() => {
+  const cv = $('#cLoom'), THREAD = .09; let g, cell = 4, cols = 0, rows = 0, x = 0, acc = 0, pend = [], any = false, buf = null; const WOOL = '#e4e0d0', hex = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16));
+  const band = y => { const m = ((y%40)+40)%40; return m < 13 ? 3 : m < 16 ? -1 : m < 25 ? 1 : m < 27 ? -2 : m < 36 ? 2 : -1; };
+  function size(){
+    const dpr = Math.min(2,window.devicePixelRatio||1), W = Math.round(cv.clientWidth*dpr), H = Math.round(cv.clientHeight*dpr); if (!W || (cv.width === W && cv.height === H)) return;
+    const keep = any && cv.width ? (() => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.getContext('2d').drawImage(cv,0,0); return c; })() : null;
+    cv.width = W; cv.height = H; g = cv.getContext('2d'); cell = Math.max(2,Math.round(2*dpr)); cols = Math.floor(W/cell); rows = Math.ceil(H/cell); bare(0); if (keep){ x = Math.min(x,cols); g.drawImage(keep,0,0); }
+  }
+  /* before the tune arrives there are only the drones' threads, strung and waiting */
+  function bare(from){ g.fillStyle = '#d8d5c7'; g.fillRect(from*cell,0,cv.width,cv.height); for (let y=0;y<rows;y+=2){ const b = band(y); g.globalAlpha = .3; g.fillStyle = b > 0 ? COL[b] : b === -1 ? '#14201c' : '#fbfcfa'; g.fillRect(from*cell,y*cell,cv.width,Math.max(1,cell*.5)); } g.globalAlpha = 1; }
+  function thread(c,S){
+    if (x >= cols-6){ const d = Math.ceil(cols*.12)&~3; g.drawImage(cv,d*cell,0,cv.width-d*cell,cv.height,0,0,cv.width-d*cell,cv.height); x -= d; bare(x); }
+    const off = [0,1,2,3].map(k => { if (!k) return 0; const ref = k === 3 ? S.f[3]*2-238*(S.f[0] ? 1 : 1) : S.f[k]-238; return Math.abs(ref) > .5 ? Math.round(Math.sin(x*.11*Math.sign(ref)*Math.min(4,Math.abs(ref)))*Math.min(4,1+Math.abs(ref)*.6)) : 0; }), v = hex(c);
+    for (let y=0;y<rows;y++){ const over = ((x+y)&3) < 2; let q = v; if (!over){ let b = band(y); if (b > 0 && off[b]) b = band(y+off[b]); q = b === -1 ? [20,32,28] : b === -2 ? [251,252,250] : S.env[b] > .25 ? hex(COL[b]) : hex(WOOL); } const l = over ? 1.04 : .9; g.fillStyle = `rgb(${q.map(n => Math.min(255,n*l)|0)})`; g.fillRect(x*cell,y*cell,cell,cell); g.fillStyle = 'rgba(0,0,0,.13)'; if (over) g.fillRect((x+1)*cell-1,y*cell,1,cell); else g.fillRect(x*cell,(y+1)*cell-1,cell,1); }
+    x++;
+  }
+  return { size, note(n,gr){ if (gr && (au.owner === 'hero' || au.owner === 'play')) pend.push(n); },
+    tick(dt){ const o = au.owner, S = au.S; if (!(o === 'hero' || o === 'play') || !S || !S.live[0] || !g){ pend = []; return; } acc += dt; if (!any){ any = true; $('#wSave').disabled = $('#wCut').disabled = false; } if (pend.length){ thread('#fbfcfa',S); pend = []; } while (acc > THREAD){ acc -= THREAD; thread(NOTES[S.note][3],S); } $('#wSay').textContent = `${x} threads and counting.`; },
+    clear(){ x = 0; any = false; bare(0); $('#wSay').textContent = 'Nothing on the loom yet.'; $('#wSave').disabled = $('#wCut').disabled = true; },
+    save(){ const c = document.createElement('canvas'); c.width = Math.max(cell*8,x*cell); c.height = cv.height; c.getContext('2d').drawImage(cv,0,0); c.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-tartan.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href),4000); }); } };
+})();
+$('#wCut').onclick = loom.clear; $('#wSave').onclick = loom.save;
+
+/* ═════════ one clock for everything, and only what is on screen gets drawn ═════════ */
+const acts = [[hero.cv,d => hero.draw(d)],[walk.cv,d => walk.draw(d)],[stage.cv,d => stage.draw(d)],[$('#cReed'),d => reed.draw(d)],[$('#cFlow'),drawFlow],[$('#cLen'),drawLen],[$('#cGrace'),drawGrace],[$('#cBeat'),drawBeat],[$('#cLoom'),loom.size]].map(([el,draw]) => ({ el, draw, vis:false }));
+const io = new IntersectionObserver(es => { for (const e of es){ const a = acts.find(a => a.el === e.target); if (a) a.vis = e.isIntersecting; if (e.target.id === 'play') playSeen = e.isIntersecting; } dirty = true; },{ rootMargin:'80px' }); acts.forEach(a => io.observe(a.el)); io.observe($('#play'));
+if (reduce) for (let i=0;i<900;i++) demo.tick(1/100);
+let tr = 0, then = 0, slow = 0, shown = -1, ended = 0;
+function lights(){
+  const S = au.owner && au.S ? au.S : null, n = S && S.live[0] ? S.note : -1, key = au.owner+n; if (key === shown) return; shown = key;
+  $$('button',pads).forEach((b,i) => b.classList.toggle('on',i === n && au.owner !== 'len')); $$('button',scale).forEach(b => b.classList.toggle('on',au.owner === 'scale' && +b.dataset.n === n));
+}
+function frame(now){
+  requestAnimationFrame(frame); const dt = clamp((now-then)/1000,0,.05); then = now; slow += dt;
+  const steps = Math.max(1,Math.ceil(dt*110)); if (!reduce) for (let i=0;i<steps;i++) demo.tick(dt/steps);
+  tr += dt; if (tr > .033){ tr = 0; const S = view('demo'); trace.push([S.breath,S.P]); if (trace.length > 330) trace.shift(); }
+  mine.arm = 0; for (let i=0;i<steps;i++) mine.tick(dt/steps); loom.tick(dt); lights();
+  if (au.owner === 'hero' && au.S){ if (au.S.beat >= 0) ended = 1; else if (ended){ ended = 0; later(1800,stop); } } else ended = 0;
+  if (slow > .2){ slow = 0; hush(); if (playSeen) status(); if (reduce && au.owner) dirty = true; $('#pTune').textContent = au.owner === 'play' && au.S && au.S.beat >= 0 ? 'Stop the tune' : 'Play “Amazing Grace”'; }
+  if (reduce && !dirty && !(reed.run && acts[3].vis) && GX.t < 0) return; dirty = false; for (const a of acts) if (a.vis) a.draw(dt);
+}
+addEventListener('scroll',follow,{ passive:true }); addEventListener('resize',() => { cur = -1; hero.cam = stage.cam = walk.cam = null; follow(); }); follow(); setLen(); paint(); requestAnimationFrame(t => { then = t; frame(t); });
+if (document.fonts) document.fonts.ready.then(() => { dirty = true; });
+})();
+</script>
+</body>
+</html>

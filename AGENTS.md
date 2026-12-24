@@ -20,7 +20,7 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
 - `assets/og.png` — 1200×630 social card, a screenshot of the desktop. Retake it if the look changes a lot.
 - `wallpapers/*.svg` — wallpaper files; must also be registered in the `WALLPAPERS` array in `app.js`.
 - `substack_articles/` — gitignored local source exports; never commit it.
-- Subpages are self-contained single-file HTML at repo root, linked from the Projects window with `target="_blank"` (e.g. `bagpipe-explainer.html`). Each has its own inline CSS/JS, opens with a `.top` bar whose brand and "Back to portfolio" links point to `/`, and is expected to stay usable at phone widths (its own `@media(max-width:560px)` rules). No `?v=` bump is needed when only a subpage's own inline code changes.
+- Subpages are self-contained single-file HTML at repo root, opened with `target="_blank"` (e.g. `bagpipe-explainer.html`, linked from the Music app). Each has its own inline CSS/JS, opens with a `.top` bar whose brand and "Back to portfolio" links point to `/`, and is expected to stay usable at phone widths (its own `@media(max-width:560px)` rules). No `?v=` bump is needed when only a subpage's own inline code changes. In the explainer, `makePipes()` is the instrument: it is sent to the audio thread as source text, so it must not use anything outside itself; the same function runs silently on the page to drive the drawings. Its claims are sourced in the list at the foot of the page, so keep the two in step.
 
 ## Non-obvious conventions
 
