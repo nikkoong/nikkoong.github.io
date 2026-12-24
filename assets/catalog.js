@@ -1,5 +1,6 @@
 /* Nicholas Ong — portfolio content catalog. Data only, no logic.
-   Rendered by the Experience window (searchable role explorer). */
+   Rendered by the Experience window (searchable role explorer).
+   mark: CSS background values that crop the logo's symbol into a square tile. */
 window.NIKKO_PORTFOLIO_CATALOG = {
   locales: {
     "en-US": {
@@ -17,7 +18,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               badge: "Current",
               symbol: "\u{1F916}",
               logo: "assets/c1.png",
-              tint: "history",
+              mark: "#014a77 101.7% 33.0% / 321% auto",
               summary: "Building autonomous coding agents and AI-native data infrastructure for 18K+ software engineers at the largest credit card issuer in the U.S.",
               notes: [
                 "Building *autonomous coding agents* for *18K+ software engineers*, including agent memory and the agentic developer experiences around them.",
@@ -41,7 +42,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "Unstructured documents → knowledge graphs",
               symbol: "\u{1F578}\uFE0F",
               logo: "assets/docugami.png",
-              tint: "snip",
+              mark: "#fff 49.1% 30.4% / 173% auto",
               summary: "Training vision-language models to turn long-form, unstructured business documents into semantically-informed knowledge graphs.",
               notes: [
                 "Trained *vision-language models* to generate semantically-informed *knowledge graphs* from long-form, unstructured business documents.",
@@ -57,7 +58,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "Haptic robotics · patented",
               symbol: "\u{1F9BE}",
               logo: "assets/haply.png",
-              tint: "shelf",
+              mark: "#fff 7.8% 64.7% / 348% auto",
               summary: "Bringing human touch to the virtual world through haptic robotic interfaces for surgical simulation and manual-skills training.",
               notes: [
                 "Partnered with developers, researchers, and customers to design *intuitive human-computer experiences* and medical robotics systems for surgical simulation and manual-skills training.",
@@ -78,7 +79,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "Vibration mechanics research",
               symbol: "\u{1F393}",
               logo: "assets/mcgill.png",
-              tint: "dl",
+              mark: "#fff 8.6% 49.9% / 414% auto",
               summary: "Advanced research in vibration mechanics and machine condition monitoring, focused on dynamic vibration absorbers.",
               notes: [
                 "Conducted advanced research in *vibration mechanics and machine condition monitoring*, focusing on dynamic vibration absorbers for complex mechanical systems.",
@@ -93,7 +94,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "$4M annual maintenance saved",
               symbol: "\u2708\uFE0F",
               logo: "assets/pratt.png",
-              tint: "pref",
+              mark: "#fff -1.6% 46.7% / 414% auto",
               summary: "Thermo-mechanical lifing methods for single-crystal turbine blades at a multinational aerospace and defense conglomerate.",
               notes: [
                 "Developed a unified *thermo-mechanical fatigue lifing methodology* for jet-engine turbine blades, enabling more accurate prediction of failure modes and reducing annual maintenance costs by *$4M*.",
@@ -109,7 +110,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "Liquid-metal vortex test facility",
               symbol: "\u269B\uFE0F",
               logo: "assets/general_fusion.png",
-              tint: "code",
+              mark: "#fff 48.7% 50.3% / 116% auto",
               summary: "Experimental hardware for magnetized target fusion, raised $600M+ to commercialize fusion energy for the global power grid.",
               notes: [
                 "Designed, analyzed, and built an experimental test facility to study *turbulent flow behavior of liquid-metal vortices* for advanced fusion reactor concepts.",
@@ -124,7 +125,7 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               energy: "PCM heat exchanger · directed energy",
               symbol: "\u{1F321}\uFE0F",
               logo: "assets/act.png",
-              tint: "brand",
+              mark: "#fff 50.0% 68.4% / 115% auto",
               summary: "Advanced cooling systems for directed-energy and aerospace programs.",
               notes: [
                 "Designed and modeled a *phase-change material (PCM) plate heat exchanger* for thermal management of directed energy weapons, addressing transient, high-flux cooling challenges.",

@@ -1,6 +1,6 @@
 /* Nicholas Ong — desktop shell. Everything around the windows: menus, Control Center,
    notifications, Spotlight, Launchpad, Mission Control, desktop icons, stickies,
-   lock/sleep/power, sound, secrets, and one resident bee.
+   lock/sleep/power, sound and secrets.
    Loads after app.js (window manager) and scene.js (sky + weather). */
 (() => {
 "use strict";
@@ -13,13 +13,13 @@ const pick = a => a[Math.random()*a.length|0];
 const APPS = OS.APPS = [
   ["about","About","i-app-about","bio contact nicholas nikko"], ["experience","Experience","i-app-exp","jobs resume cv roles work"],
   ["projects","Projects","i-app-proj","builds apps games"], ["skills","Skills","i-app-skills","stack"],
-  ["writing","Writing","i-app-writing","papers books patents"], ["activity","Feed","i-app-activity","essays substack blog"],
+  ["writing","Writing","i-app-writing","papers books patents essays substack blog"], 
   ["notes","Notes","i-app-notes","text"], ["mail","Mail","i-app-mail","email contact hire message"],
   ["calendar","Calendar","i-app-calendar","events schedule date"], ["music","Music","i-app-music","bagpipe songs audio"],
   ["safari","Safari","i-app-safari","browser web"], ["terminal","Terminal","i-app-terminal","shell zsh command line"],
   ["finder","Finder","i-app-finder","files folders"], ["calculator","Calculator","i-app-calculator","math cabbages"],
   ["monitor","Activity Monitor","i-app-monitor","processes cpu force quit"], ["settings","System Settings","i-app-settings","preferences wallpaper accent"],
-  ["secrets","Secrets","i-app-secrets","easter eggs achievements"], ["mac","About This Nikko","i-app-mac","version specs"]
+  ["secrets","Secrets","i-app-secrets","easter eggs achievements"]
 ].map(([id,name,icon,kw]) => ({ id, name, icon, kw }));
 const appName = id => APPS.find(a => a.id === id)?.name;
 const calIcon = () => { const d = new Date(); return `<span class="cal-ic di-app"><small>${d.toLocaleDateString("en-US",{weekday:"short"})}</small><b>${d.getDate()}</b></span>`; };
@@ -74,7 +74,7 @@ function paintSecrets(){
 OS.unlock = id => {
   const s = DATA.secrets.find(x => x.id === id); if (!s || found.has(id)) return;
   found.add(id); save("no-secrets", [...found]); paintSecrets(); sfx.unlock();
-  notify({ icon:s.icon, title:`Secret found: ${s.name}`, body:`${found.size} of ${DATA.secrets.length}. The rest are in Help → Secrets.`, win:"secrets" });
+  notify({ icon:s.icon, title:`Secret found: ${s.name}`, body:`${DATA.secrets.filter(x => found.has(x.id)).length} of ${DATA.secrets.length}. The rest are in Help → Secrets.`, win:"secrets" });
 };
 OS.on("secret", OS.unlock); paintSecrets();
 
@@ -124,9 +124,8 @@ const cc = surface("cc", ccPanel, { trigger:$("#ccBtn"), open(){
 const paintAp = () => { $("#apLabel").textContent = document.documentElement.dataset.appearance === "light" ? "Light" : "Dark"; };
 OS.on("appearance", paintAp);
 const toggles = {
-  wifi:on => { $("#wifiBtn").classList.toggle("off", !on); return on ? "The Hive" : (notify({ icon:"📡", title:"Wi-Fi is off", body:"Nothing happened. This site is static HTML and it's proud of it." }), "Off"); },
+  wifi:on => { $("#wifiBtn").classList.toggle("off", !on); return on ? "Cabbage 5G" : (notify({ icon:"📡", title:"Wi-Fi is off", body:"Nothing happened. This site is static HTML and it's proud of it." }), "Off"); },
   bt:on => on ? "Bagpipes" : "Off",
-  bee:on => { bee.set(on); return on ? "One bee" : "No bees"; },
   focus:on => { focusMode = on; $("#clock").classList.toggle("focusing", on); return on ? "Deep Work" : "Off"; }
 };
 $$("[data-toggle]", ccPanel).forEach(b => b.addEventListener("click", () => {
@@ -143,23 +142,12 @@ const nc = surface("nc", $("#ncPanel"), { open(){
   const d = new Date();
   $("#ncPanel").innerHTML = `<div class="nc-date"><b>${d.toLocaleDateString("en-US",{weekday:"long"})}</b><span>${d.toLocaleDateString("en-US",{month:"long",day:"numeric"})}</span></div>` +
     (history.length ? history.map((n,i) => `<div class="toast" data-i="${i}">${noteHTML(n)}</div>`).join("") + `<button class="btn-sub" id="ncClear">Clear All</button>`
-      : `<p class="nc-empty">No notifications.<br>Enjoy it. This never happens at work.</p>`) +
-    `<button class="btn-sub" data-act="widgets">Edit Widgets…</button>`;
+      : `<p class="nc-empty">No notifications.<br>Enjoy it. This never happens at work.</p>`);
   $$(".toast", $("#ncPanel")).forEach(t => { const n = history[t.dataset.i];
     $(".t-main", t).addEventListener("click", () => { nc.hide(); runNote(n); });
     $(".t-x", t).addEventListener("click", () => { history.splice(history.indexOf(n),1); t.remove(); }); });
   $("#ncClear")?.addEventListener("click", () => { history.length = 0; nc.hide(); });
 } });
-
-/* ── the battery is a block of ice: freeze at night, melt through the afternoon peak ── */
-OS.ice = () => {
-  const h = OS.nycHour(), charging = h >= 22 || h < 7;
-  const k = charging ? ((h + 2) % 24)/9 : 1 - (h - 7)/15;
-  return { pct:Math.round(18 + 82*clamp(k,0,1)), charging };
-};
-function paintBattery(){ const { pct, charging } = OS.ice();
-  $("#battPct").textContent = pct + "%"; $("#battFill").style.width = pct + "%"; $("#battery").classList.toggle("charging", charging); }
-OS.on("scene", paintBattery); paintBattery(); setInterval(paintBattery, 60000);
 
 /* ── menus ── */
 const item = (label, attrs="", key="") => `<button class="menu-item" role="menuitem" ${attrs}>${label}${key ? `<kbd class="mi-key">${key}</kbd>` : ""}</button>`;
@@ -170,7 +158,7 @@ OS.on("menu", () => {
   $("#appMenu").innerHTML = id
     ? item(`About ${esc(appName(id))}`,`data-act="about-app"`) + sep + item("Settings…",`data-win="settings"`) + sep +
       item(`Hide ${esc(appName(id))}`,`data-act="min"`) + item(`Quit ${esc(appName(id))}`,`data-act="close"`)
-    : item("About Nikko",`data-win="about"`) + item("Write to Nikko…",`data-win="mail"`) + sep + item("Empty Trash…",`data-act="empty-trash"`);
+    : item("About Nikko",`data-win="about"`) + item("Write to Nikko…",`data-win="mail"`) + sep + item("All Apps",`data-act="launchpad"`,"F4");
   $("#windowMenu").innerHTML = item("Minimize",`data-act="min" ${none}`,"Esc") + item("Zoom",`data-act="zoom" ${none}`) + item("Close",`data-act="close" ${none}`) + sep +
     item("Tile to Left",`data-act="tile-left" ${none}`) + item("Tile to Right",`data-act="tile-right" ${none}`) + item("Tile Everything",`data-act="tile-all" ${none}`) + sep +
     (Object.values(REG).filter(s => s.open).map(s => item((s.id === id ? "✓ " : s.min ? "◇ " : "&emsp;") + esc(appName(s.id)),`data-win="${s.id}"`)).join("") || item("No windows","disabled"));
@@ -179,13 +167,12 @@ OS.on("menu", () => {
 /* ── every [data-act] in the document lands here ── */
 const act = OS.act = {
   cc:() => cc.toggle(), nc:() => nc.toggle(), spotlight:() => spot.toggle(), launchpad:() => pad.toggle(), mission:() => mission(),
-  battery(){ const { pct, charging } = OS.ice(), done = charging ? 7 : 22, h = OS.nycHour(), left = ((done - h + 24) % 24);
-    notify({ icon:"🧊", title:`Ice battery: ${pct}%`, body:charging ? `Freezing water on cheap off-peak power. Full in about ${Math.ceil(left)}h.` : `Melting ice instead of running the AC. Lasts about ${Math.ceil(left)}h more.`, url:"https://www.icebreakerenergy.com/" }); },
-  appearance:() => OS.toggleAppearance(), wallpaper:() => { cc.hide(); OS.settings?.("wallpaper"); }, widgets:() => { nc.hide(); OS.settings?.("widgets"); },
-  help:() => OS.openNote?.("keys"), sticky:() => addSticky(), cleanup:cleanUp,
+  battery:() => notify({ icon:"🔋", title:"Battery: 100%", body:"Power source: Power Adapter. Fully charged, and staying that way." }),
+  appearance:() => OS.toggleAppearance(), wallpaper:() => { cc.hide(); OS.settings?.("wallpaper"); },
+  help:() => OS.quickLook({ name:"How to Use This Computer", text:DATA.help }), sticky:() => addSticky(), cleanup:cleanUp,
   fullscreen:() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}),
   saver:() => { cc.hide(); saver(); }, lock:() => lock(),
-  restart:() => ask("Are you sure you want to restart?", "Your windows will be put away. The bee will be fine.", [["Restart",() => power(true)],["Cancel"]]),
+  restart:() => ask("Are you sure you want to restart?", "Your windows will be put away. Everything else is in git.", [["Restart",() => power(true)],["Cancel"]]),
   shutdown:() => ask("Are you sure you want to shut down?", "Nikko will remain available by email.", [["Shut Down",() => power(false)],["Cancel"]]),
   min:() => OS.activeId() && OS.minimizeWin(OS.activeId()), close:() => OS.activeId() && OS.closeWin(OS.activeId()),
   zoom:() => OS.activeId() && OS.zoomWin(REG[OS.activeId()].el),
@@ -193,8 +180,8 @@ const act = OS.act = {
   "tile-all"(){ const w = OS.visibleWins().slice(0,4), z = [["full"],["left","right"],["left","tr","br"],["tl","tr","bl","br"]][w.length-1];
     w.map((s,i) => [s.id,z[i]]).reverse().forEach(([id,zone]) => OS.tileWin(id,zone)); },
   "about-app"(){ const id = OS.activeId(); ask(appName(id), id === "terminal" ? "zsh, more or less. Mostly less." : "Hand-written HTML, CSS and JavaScript. No framework was harmed, or used.", [["OK"]]); },
-  "finder-home":() => OS.finder?.("Home"), trash:() => OS.finder?.("Trash"), "empty-trash":() => OS.emptyTrash?.(),
-  donotopen:() => ask("“Do Not Open” can’t be opened because you were told not to.", "This computer cannot verify that the folder is free of bees.", [["Move Along"],["Open Anyway",() => { OS.unlock("swarm"); swarm(); }]])
+  "finder-home":() => OS.finder?.("Home"),
+  donotopen:() => ask("“Do Not Open” can’t be opened because you were told not to.", "This computer cannot verify what’s inside. It appears to be humming.", [["Move Along"],["Open Anyway",() => { OS.unlock("swarm"); swarm(); }]])
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || b.disabled || b._dragged) return;
@@ -247,14 +234,14 @@ OS.cabbages = w => { const c = w*DATA.cabbagesPerWatt; return { n:c, kg:c*DATA.k
 let index = null, results = [], sel = 0;
 function buildIndex(){
   const out = APPS.map(a => ({ kind:"Apps", title:a.name, sub:"Application", iconHTML:appIcon(a), kw:a.kw, run:() => OS.openWin(a.id), w:3 }));
-  OS.ROLES.forEach(({ f, g }) => out.push({ kind:"Experience", title:f.title, sub:`${f.company} · ${f.period}`, icon:f.symbol, kw:`${f.company} ${g.title} ${f.summary} ${f.notes.join(" ")}`, run:() => OS.selectRole(f.id), w:2 }));
-  $$(".proj-card").forEach(c => out.push({ kind:"Projects", title:$("h3",c).textContent, sub:$(".chip",c).textContent, icon:$(".proj-ico",c).textContent, kw:$("p",c).textContent,
+  OS.ROLES.forEach(({ f, g }) => out.push({ kind:"Experience", title:f.title, sub:`${f.company} · ${f.period}`, iconHTML:OS.roleIcon(f), kw:`${f.company} ${g.title} ${f.summary} ${f.notes.join(" ")}`, run:() => OS.selectRole(f.id), w:2 }));
+  $$(".proj-card").forEach(c => out.push({ kind:"Projects", title:$("h3",c).textContent, sub:$(".proj-meta",c).textContent, iconHTML:$(".proj-ico",c).outerHTML, kw:$("p",c).textContent,
     run(){ OS.openWin("projects"); c.scrollIntoView({ block:"center", behavior:reduce ? "auto" : "smooth" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1600); }, w:2 }));
   $$(".pub-card").forEach(c => out.push({ kind:"Publications", title:$("h3",c).textContent, sub:$("p",c).textContent, icon:"📄", kw:"", run(){ OS.openWin("writing"); c.scrollIntoView({ block:"center" }); }, w:1.5 }));
   (window.NIKKO_SUBSTACK_FEED||[]).forEach(s => out.push({ kind:"Essays", title:s.h, sub:`${s.c} · ${s.d}`, icon:s.ico, kw:s.t, url:s.u, w:1 }));
   $$(".pill-s").forEach(p => out.push({ kind:"Skills", title:p.textContent, sub:"Skill", icon:"⚡️", kw:"", run:() => OS.openWin("skills"), w:1.2 }));
   [["Toggle Dark Mode","🌗","appearance","light theme"],["Start Screen Saver","🍞","saver","sleep toasters"],["Lock Screen","🔒","lock",""],["Mission Control","🪟","mission","expose windows"],
-   ["New Sticky Note","🟨","sticky","memo"],["Change Wallpaper","🏙️","wallpaper","background"],["Empty Trash","🗑️","empty-trash",""],["Clean Up Desktop","🧹","cleanup",""]]
+   ["New Sticky Note","🟨","sticky","memo"],["Change Wallpaper","🏙️","wallpaper","background"],["Clean Up Desktop","🧹","cleanup",""]]
     .forEach(([t,i,a,k]) => out.push({ kind:"Actions", title:t, sub:"System", icon:i, kw:k, run:act[a], w:1.4 }));
   return out;
 }
@@ -350,11 +337,10 @@ desktop.addEventListener("contextmenu", e => {
   e.preventDefault();
   if (d?.dataset.win){ const id = d.dataset.win, s = REG[id];
     return menuAt(e.clientX, e.clientY - 150, [[s.open && !s.min ? "Show" : "Open",() => OS.openWin(id)], ["Show All Windows",mission], null, ["Dock Settings…",() => OS.settings("dock")], ...(s.open ? [null,["Quit",() => OS.closeWin(id)]] : [])]); }
-  if (d?.id === "dockTrash") return menuAt(e.clientX, e.clientY - 80, [["Open",act.trash], ["Empty Trash…",act["empty-trash"]]]);
   if (d) return menuAt(e.clientX, e.clientY - 60, [["Open",() => d.click()], ["Dock Settings…",() => OS.settings("dock")]]);
-  if (w) return menuAt(e.clientX, e.clientY, [[`Remove “${w.getAttribute("aria-label")}”`,() => OS.toggleWidget(w.dataset.w,false)], null, ["Edit Widgets…",act.widgets], ["Reset Widget Layout",() => OS.resetWidgets()]]);
-  if (ic) return menuAt(e.clientX, e.clientY, [["Open",() => ic.click()], ["Get Info",() => OS.quickLook({ name:$(".desk-label",ic).textContent, iconHTML:$("svg",ic).outerHTML, desc:ic.href || (ic.dataset.act === "donotopen" ? "Size: 1 swarm. Kind: Folder (buzzing)." : "Kind: Volume. Capacity: 1.2 EB."), url:ic.href })], null, ["Clean Up",cleanUp]]);
-  menuAt(e.clientX, e.clientY, [["New Sticky Note",() => addSticky(e.clientX, e.clientY)], ["New Email to Nikko",() => OS.openWin("mail")], null, ["Change Wallpaper…",act.wallpaper], ["Edit Widgets…",act.widgets], ["Clean Up",cleanUp], null, ["Toggle Dark Mode",OS.toggleAppearance], ["Release a Cabbage",() => rain(["🥬"],1)]]);
+  if (w) return menuAt(e.clientX, e.clientY, [["Move Back to Corner",() => OS.resetWidgets()]]);
+  if (ic) return menuAt(e.clientX, e.clientY, [["Open",() => ic.click()], ["Get Info",() => OS.quickLook({ name:$(".desk-label",ic).textContent, iconHTML:$("svg",ic).outerHTML, desc:ic.href || (ic.dataset.act === "donotopen" ? "Kind: Folder. Size: it keeps moving." : "Kind: Volume. Capacity: 1.2 EB."), url:ic.href })], null, ["Clean Up",cleanUp]]);
+  menuAt(e.clientX, e.clientY, [["New Sticky Note",() => addSticky(e.clientX, e.clientY)], ["New Email to Nikko",() => OS.openWin("mail")], null, ["Change Wallpaper…",act.wallpaper], ["Clean Up",cleanUp], null, ["Toggle Dark Mode",OS.toggleAppearance], ["Release a Cabbage",() => rain(["🥬"],1)]]);
 });
 
 /* ── drag helper shared by icons, stickies and widgets ── */
@@ -397,7 +383,7 @@ $("#desktop").addEventListener("pointerdown", e => {
 
 /* ── stickies ── */
 const COLORS = ["#fdf09a","#ffc9d9","#c3ecff","#cdf3c4"];
-let notes = load("no-stickies", null) || [{ t:"things to try\n· ⌘K then “60 W”\n· drag the sun\n· right-click stuff\n· be slow near the bee", c:0 }];
+let notes = load("no-stickies", null) || [{ t:"things to try\n· ⌘K then “60 W”\n· drag the sun\n· right-click stuff\n· do NOT open that folder", c:0 }];
 const saveNotes = () => save("no-stickies", notes);
 function drawStickies(){
   $("#stickies").innerHTML = "";
@@ -430,7 +416,8 @@ function rain(emoji, n){
 }
 function swarm(){
   const t = { x:innerWidth/2, y:innerHeight/2 }, mv = e => { t.x = e.clientX; t.y = e.clientY; }; addEventListener("pointermove",mv); setTimeout(() => removeEventListener("pointermove",mv),9000);
-  const ps = Array.from({length:70}, () => ({ x:innerWidth-60, y:320, vx:(Math.random()-.5)*600, vy:(Math.random()-.5)*600, p:Math.random()*9 }));
+  const home = $('[data-icon="donotopen"]').getBoundingClientRect(), hx = home.width ? home.left + home.width/2 : innerWidth/2, hy = home.width ? home.top + 30 : innerHeight/2;   /* they come out of the folder */
+  const ps = Array.from({length:70}, () => ({ x:hx, y:hy, vx:(Math.random()-.5)*600, vy:(Math.random()-.5)*600, p:Math.random()*9 }));
   const a = OS.audio(); if (a){ const o = a.ac.createOscillator(), l = a.ac.createOscillator(), lg = a.ac.createGain(), g = a.ac.createGain(); o.type = "sawtooth"; o.frequency.value = 190; l.frequency.value = 7; lg.gain.value = 16; l.connect(lg).connect(o.frequency); const n = a.ac.currentTime; g.gain.setValueAtTime(0,n); g.gain.linearRampToValueAtTime(.05,n+.6); g.gain.linearRampToValueAtTime(0,n+8); o.connect(g).connect(a.out); o.start(); l.start(); o.stop(n+8.2); l.stop(n+8.2); }
   particles((g,dt,T,k) => { g.font = "20px serif"; ps.forEach(p => { const away = k > .7 ? -1 : 1, dx = t.x-p.x, dy = t.y-p.y, d = Math.hypot(dx,dy)+30; p.vx += (dx/d*900*away + Math.sin(T*7+p.p*9)*900)*dt; p.vy += (dy/d*900*away + Math.cos(T*6+p.p*7)*900)*dt; const v = Math.hypot(p.vx,p.vy), m = 420; if (v > m){ p.vx *= m/v; p.vy *= m/v; }
     p.x += p.vx*dt; p.y += p.vy*dt; g.save(); g.translate(p.x,p.y); if (p.vx > 0) g.scale(-1,1); g.fillText("🐝",-10,7); g.restore(); }); }, 9000);
@@ -505,7 +492,7 @@ Kernel version: static HTML; no build step; no tests; no fear
 Backtrace (CPU 0):
   0xffffff80  you_were_warned + 0x1
   0xffffff80  sudo_make_me_a_sandwich + 0x2a
-  0xffffff80  bee_should_not_be_able_to_fly + 0x118000
+  0xffffff80  everything_was_load_bearing + 0x118000
   0xffffff80  rm_dash_rf_slash + 0x0
 
 BSD process name corresponding to current thread: visitor
@@ -530,42 +517,16 @@ function saver(){
 let idle; const wake = () => { clearTimeout(idle); idle = setTimeout(() => { if (!document.hidden && !$("iframe",desktop)){ saver(); OS.unlock("toast"); } }, 180000); };
 ["pointermove","pointerdown","keydown","wheel"].forEach(t => addEventListener(t,wake,{passive:true})); if (!reduce) wake();
 
-/* ── the bee: flies between perches, startles at fast cursors, naps at night ── */
-const bee = OS.bee = (() => {
-  const el = document.createElement("button"); el.className = "bee"; el.setAttribute("aria-label","A bee"); el.tabIndex = -1;
-  el.innerHTML = `<svg viewBox="0 0 40 32"><g class="wings"><ellipse cx="17" cy="8" rx="5.5" ry="8" fill="#dff1ff" opacity=".85" transform="rotate(-18 17 12)"/><ellipse cx="24" cy="8" rx="5" ry="7.5" fill="#dff1ff" opacity=".7" transform="rotate(16 24 12)"/></g><path d="M33 20l5 1.5-4.5 2z" fill="#22201a"/><ellipse cx="21" cy="20" rx="13" ry="8.5" fill="#ffc93a"/><path d="M18.5 11.8c2.4 5 2.4 11.5 0 16.5h4.2c2.4-5 2.4-11.5 0-16.6zM26.5 12.6c2 4.6 2 10.3 0 14.9l3-1.8c1.4-3.6 1.4-7.6 0-11.2z" fill="#22201a"/><circle cx="9.5" cy="19" r="5.5" fill="#22201a"/><circle cx="7.6" cy="18" r="1.5" fill="#fff"/><path d="M7 14.5L4 9.5M10 13.8L9.5 8.5" stroke="#22201a" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg><span class="bee-say" hidden></span>`;
-  let on = false, x = -40, y = 200, vx = 0, vy = 0, target = null, state = "off", timer, raf = 0, last = 0, mx = -999, my = 0, mt = 0, ms = 0;
-  const perch = () => {
-    const spots = [...OS.visibleWins().slice(0,3).map(s => s.el), ...$$(".widget").slice(0,4), $("#dock"), $("#dock")].map(n => { const r = n.getBoundingClientRect(); return r.width ? { n, dx:Math.random()*Math.max(10,r.width-60)+20, r } : null; }).filter(Boolean);
-    if (Math.random() < .3 || !spots.length) return { x:40+Math.random()*(innerWidth-80), y:70+Math.random()*innerHeight*.5 };
-    const s = pick(spots); return { n:s.n, dx:s.dx, get x(){ return s.n.getBoundingClientRect().left+s.dx; }, get y(){ return s.n.getBoundingClientRect().top-11; }, top:s.r.top, left:s.r.left };
-  };
-  const put = () => { el.style.transform = `translate(${x-17}px,${y-14}px)`; el.firstChild.style.transform = `scaleX(${vx > 0 ? -1 : 1}) rotate(${clamp(vy/40,-12,12)}deg)`; };
-  const fly = () => { clearTimeout(timer); target = perch(); state = "fly"; el.className = "bee flying"; last = performance.now(); if (!raf) raf = requestAnimationFrame(tick); };
-  function tick(now){ raf = 0; if (!on || state !== "fly") return; const dt = Math.min(.05,(now-last)/1000), T = now/1000; last = now; const tx = target.x, ty = target.y, d = Math.hypot(tx-x,ty-y), sp = Math.min(230, 40+d*1.6);
-    vx += ((tx-x)/(d||1)*sp - vx)*3*dt + Math.sin(T*3.1)*90*dt*(d > 40); vy += ((ty-y)/(d||1)*sp - vy)*3*dt + Math.cos(T*4.3)*150*dt*(d > 40); x += vx*dt; y += vy*dt; put();
-    if (d < 6) return land(); raf = requestAnimationFrame(tick); }
-  function land(){ const night = OS.nycHour() >= 22 || OS.nycHour() < 6; vy = 0; state = "rest"; if (target.n){ x = target.x; y = target.y; } put(); el.className = "bee" + (target.n ? (night ? " asleep" : "") : " flying"); const until = Date.now() + (target.n ? (night ? 25000 : 6000) : 700) + Math.random()*8000;
-    (function sit(){ timer = setTimeout(() => { const r = target.n?.getBoundingClientRect(); if (Date.now() > until || target.n && (!r.width || Math.abs(r.top-target.top) > 2 || Math.abs(r.left-target.left) > 2)) return fly(); sit(); }, 350); })(); }
-  addEventListener("pointermove", e => { const dt = Math.max(1,e.timeStamp-mt); ms = .6*ms + .4*Math.hypot(e.clientX-mx,e.clientY-my)/dt; mx = e.clientX; my = e.clientY; mt = e.timeStamp; if (on && state === "rest" && ms > 1.1 && Math.hypot(mx-x,my-y) < 80) fly(); }, { passive:true });
-  const say = t => { const b = $(".bee-say",el); b.textContent = t; b.hidden = false; b.classList.toggle("left", x > innerWidth-240); clearTimeout(b._t); b._t = setTimeout(() => { b.hidden = true; }, 5200); };
-  let line = 0;
-  el.addEventListener("click", () => { say(DATA.bee[line++ % DATA.bee.length]); tone(420,0,.07,.05,"sawtooth"); tone(510,.08,.09,.05,"sawtooth"); OS.unlock("bee"); clearTimeout(timer); if (state === "rest") timer = setTimeout(fly, 5200); });
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && on && state === "fly"){ last = performance.now(); if (!raf) raf = requestAnimationFrame(tick); } });
-  return { set(v){ on = v && !reduce; if (on){ desktop.append(el); fly(); } else { clearTimeout(timer); state = "off"; el.remove(); } }, get pos(){ return [x,y,state]; } };
-})();
-
 /* ── the Dock ── */
 const cal = $(".dock .cal-ic"), paintCal = () => { const d = new Date(); $("small",cal).textContent = d.toLocaleDateString("en-US",{weekday:"short"}); $("b",cal).textContent = d.getDate(); };
 paintCal(); setInterval(paintCal, 60000);
-$$(".dock-item:not([data-win])").forEach(b => b.addEventListener("click", () => { if (reduce || b.id === "dockTrash") return; b.classList.add("bounce"); setTimeout(() => b.classList.remove("bounce"), 1300); }));
+$$(".dock-item:not([data-win])").forEach(b => b.addEventListener("click", () => { if (reduce) return; b.classList.add("bounce"); setTimeout(() => b.classList.remove("bounce"), 1300); }));
 
 /* ── first run ── */
 OS.on("ready", () => {
-  setTimeout(() => bee.set(true), 3500);
   if (load("no-seen", false)) return; save("no-seen", true);
-  if (OS.isPhone()) return void setTimeout(() => { if (!OS.covered) notify({ icon:"👋", title:"This is a working computer", body:"It just fits in your pocket. Tap the bee, or drag the sun in the Solar widget." }); }, 3500);
-  setTimeout(() => notify({ icon:"👋", title:"This is a working computer", body:"⌘K searches everything. Or drag the sun in the Solar widget.", sticky:true, act:() => OS.openNote?.("keys") }), 5000);
+  if (OS.isPhone()) return void setTimeout(() => { if (!OS.covered) notify({ icon:"👋", title:"This is a working computer", body:"It just fits in your pocket. Open an app, or drag the sun in the Solar widget." }); }, 3500);
+  setTimeout(() => notify({ icon:"👋", title:"This is a working computer", body:"⌘K searches everything. Or drag the sun in the Solar widget.", sticky:true, act:act.help }), 5000);
 });
 /* say hi to anyone who opens devtools */
 console.log("%c🥬 nikkOS%c\nNo framework, no build step. View source is the documentation.\nOS.rain(['🥬'], 200) if you must. Hiring? nikko.ong.roth@gmail.com", "font:700 18px system-ui", "font:12px system-ui");

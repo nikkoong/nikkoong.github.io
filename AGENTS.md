@@ -12,11 +12,11 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
 - Scripts are plain (no modules) and **load in this order**; each one uses what earlier ones put on `window.OS`:
   1. `app.js` — creates `window.OS` (event bus, safe storage) and owns windows, dock, menus, résumé/feed content, appearance, wallpaper, boot.
   2. `scene.js` — the live NYC canvas wallpaper, sun/moon astronomy, Open-Meteo weather.
-  3. `os.js` — sound, secrets, notifications, Control Center, Spotlight, Launchpad, Mission Control, context menus, lock/saver/power, the bee.
-  4. `apps.js` — Finder, Terminal, Notes, Safari, Calendar, Music, Mail, Calculator, Activity Monitor, System Settings, About This Nikko.
-  5. `widgets.js` — desktop widgets.
+  3. `os.js` — sound, secrets, notifications, Control Center, Spotlight, Launchpad, Mission Control, context menus, lock/saver/power, the Do Not Open swarm.
+  4. `apps.js` — Finder, Terminal, Notes, Safari, Calendar, Music, Mail, Calculator, Activity Monitor, System Settings.
+  5. `widgets.js` — the Solar widget (the only one).
   6. `phone.js` — phone behaviour: one app at a time, home bar, back gesture, on-screen keyboard.
-- `assets/catalog.js`, `assets/feed.js`, `assets/notes.js`, `assets/desktop.js` — content data only ("Data only, no logic"). Edit résumé roles/essays/notes here, not in HTML. `desktop.js` holds the playful content (extra notes, files, trash, processes, bee lines, tracks, secrets).
+- `assets/catalog.js`, `assets/feed.js`, `assets/notes.js`, `assets/desktop.js` — content data only ("Data only, no logic"). Edit résumé roles/essays/notes here, not in HTML. `desktop.js` holds the playful content (files, processes, help text, the one note, the one tune, secrets).
 - `assets/og.png` — 1200×630 social card, a screenshot of the desktop. Retake it if the look changes a lot.
 - `wallpapers/*.svg` — wallpaper files; must also be registered in the `WALLPAPERS` array in `app.js`.
 - `substack_articles/` — gitignored local source exports; never commit it.
@@ -25,7 +25,7 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
 ## Non-obvious conventions
 
 - **Manual cache busting.** Every local CSS, JS and icon reference in `index.html` carries the same `?v=YYYYMMDD` query (14 references). After editing any of those files, bump all of them together (`grep -o '?v=[0-9]*' index.html | sort | uniq -c` should print one line) or browsers keep serving stale copies.
-- **Windows auto-register** from `<section class="window" id="win-<id>">`; the registry key is derived from the id. Résumé windows also have a dock button with `data-win="<id>"`; ⌘1–⌘7 order comes from `CMD_IDS`, spawn positions from `anchors` in `placeWindow()`. Apps are listed in the registry at the top of `os.js`, which feeds Launchpad, Spotlight, the phone home screen and the menu bar. `/#<id>` deep-links to a window.
+- **Windows auto-register** from `<section class="window" id="win-<id>">`; the registry key is derived from the id. Résumé windows also have a dock button with `data-win="<id>"`; ⌘1–⌘6 order comes from `CMD_IDS`, spawn positions from `anchors` in `placeWindow()`. Apps are listed in the registry at the top of `os.js`, which feeds Launchpad, Spotlight, the phone home screen and the menu bar. `/#<id>` deep-links to a window.
 - **`window.OS`** is the only shared global. Modules talk through `OS.on/emit` (`open`, `close`, `focus`, `appearance`, `wallpaper`, `scene`, `weather`, `music`, `secret`, `ready` …) and store state with `OS.load/save` (keys start `no-`). Don't call `localStorage` directly; it can throw.
 - **Actions:** any element with `data-act="name"` runs `OS.act.name`. Add behaviour there, not with inline handlers.
 - **Time:** use `OS.now()`, not `Date.now()`, for anything that should follow the draggable sun (Solar widget).
@@ -35,6 +35,9 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
 - **Phones** (`OS.isPhone()`: under 740px, or a touch screen under 500px tall) get a home screen, full-screen apps and a home bar instead of floating windows and a permanent Dock. That media query is written out in `app.js`, `styles.css` and `desktop.css`; keep the copies identical. While an app is open `body.in-app` is set and `OS.covered` is true, and the wallpaper and widgets stop animating.
 - **On phones the wallpaper canvases are `position:fixed`,** so anything drawn over them on the home screen needs its own `position:relative`.
 - **Touch:** controls need about 40px of tappable height and text fields 16px text (iOS zooms in on anything smaller); see the `(pointer:coarse)` block in `desktop.css`.
+- **Icons** are inline `<symbol>`s in `index.html`, 48×48, built on one shared squircle (`#sq`, clipped with `#sq-clip`, edge light `#sq-edge`). They carry their own corners, so never add `border-radius` to them. Project icons are `i-p-*`. Company tiles in Experience are cropped from the full logo by `mark` in `catalog.js` (`OS.roleIcon`).
+- **Sidebar windows** (`.has-side`) draw a full-height sidebar behind the traffic lights; the width is `--sw`.
+- **Bees** appear only after "Do Not Open" → Open Anyway, and in the one note. Keep them out of everything else.
 - **Content markup:** catalog notes support `*metric*` → bold via `rich()`; feed items are escaped with `esc()` so they must be plain text.
 - **Theming:** appearance is applied pre-paint by an inline `<head>` script; the two keys it reads are `no-appearance` and `no-wallpaper`. Keep both light/dark token sets in sync when adding colors.
 - **Motion:** honor `prefers-reduced-motion` (the `reduce` flag); hide surfaces with `hideElement()` so the exit animation contract holds.
@@ -49,4 +52,4 @@ No automated checks exist. Serve statically and exercise the UI manually:
 python3 -m http.server 8000
 ```
 
-Open http://localhost:8000/ and check: dock open/minimize/close, ⌘1–⌘7, Escape, window drag/zoom/resize/edge-snap, experience search, feed shuffle + streaming toggle, notes editing, appearance toggle, wallpaper picker (System Settings), email copy (clipboard needs localhost/https — `file://` falls back to `execCommand`), Spotlight (⌘K or `/`), Launchpad (F4), Mission Control (F3), Control Center, dragging the sun in the Solar widget, a few Terminal commands (`help`), and the whole thing again at phone width, in light mode, and with reduced motion. The boot screen shows once per tab session; clear `no-booted` from sessionStorage to see it again.
+Open http://localhost:8000/ and check: dock open/minimize/close, ⌘1–⌘6, Escape, window drag/zoom/resize/edge-snap, experience search, Finder folders, Music play/pause, appearance toggle, wallpaper picker (System Settings), email copy (clipboard needs localhost/https — `file://` falls back to `execCommand`), Spotlight (⌘K or `/`), Launchpad (F4), Mission Control (F3), Control Center, dragging the sun in the Solar widget, a few Terminal commands (`help`), and the whole thing again at phone width, in light mode, and with reduced motion. The boot screen shows once per tab session; clear `no-booted` from sessionStorage to see it again.

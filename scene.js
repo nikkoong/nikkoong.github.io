@@ -301,14 +301,6 @@ function rooftop(c, u, near, alt, night){
   for (let k=0;k<6;k++) c.fillRect(hx+50*u,y-(44-k*7)*u,14*u,2*u);
   sceneState.fan = [hx+25*u, y-27*u, 17*u, body]; sceneState.vent = [hx+35*u, y-54*u];
 
-  /* beehive: stacked Langstroth boxes, one lit window at night */
-  const bx = W*.815; const honey = mix(ink,[236,190,96],.46);
-  [[0,30],[1,30],[2,24]].forEach(([k,h]) => { c.fillStyle = css(mix(honey,ink,k*.12));
-    c.fillRect(bx,y-(8+30*(k+1)-(30-h))*u,46*u,(h-2)*u); });
-  c.fillStyle = css(ink); c.fillRect(bx+6*u,y-9*u,5*u,9*u); c.fillRect(bx+35*u,y-9*u,5*u,9*u);
-  c.fillRect(bx+13*u,y-14*u,20*u,4*u);
-  c.fillStyle = css(mix(ink,[230,235,240],.4)); c.fillRect(bx-4*u,y-97*u,54*u,5*u);
-  sceneState.hive = [bx+23*u, y-12*u];
   /* cabbages, naturally */
   const gx = W*.735; c.fillStyle = css(mix(ink,[150,98,62],.32)); c.fillRect(gx,y-17*u,82*u,17*u);
   for (let k=0;k<4;k++){ const X = gx+(12+k*19.5)*u, Y = y-21*u;
@@ -360,10 +352,6 @@ function paintFx(now){
   const [vx,vy] = sceneState.vent;
   for (let k=0;k<5;k++){ const a = ((clock*.22+k/5)%1), R = (4+a*17)*u, q = f.createRadialGradient(vx+a*24*u,vy-a*62*u,0,vx+a*24*u,vy-a*62*u,R);
     q.addColorStop(0,`rgba(235,240,250,${.2*(1-a)})`); q.addColorStop(1,"rgba(235,240,250,0)"); f.fillStyle = q; f.fillRect(vx-60*u,vy-110*u,170*u,140*u); }
-  /* hive traffic, daylight only */
-  if (alt > 2 && code < 51){ const [ax,ay] = sceneState.hive; f.fillStyle = "rgba(255,196,40,.95)";
-    for (let k=0;k<7;k++){ const a = clock*(1.1+k*.13)+k*2, R = (12+k*7)*u;
-      f.beginPath(); f.arc(ax+Math.cos(a)*R*1.5, ay-20*u+Math.sin(a*1.7)*R*.7, 1.5*u, 0, TAU); f.fill(); } }
   /* precipitation */
   const snow = (code >= 71 && code <= 77) || code === 85 || code === 86, rain = code >= 51 && !snow;
   if (snow || OS.forceSnow){ f.fillStyle = "rgba(255,255,255,.85)";

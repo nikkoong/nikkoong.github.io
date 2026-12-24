@@ -141,57 +141,6 @@ document.addEventListener("click", e => {
   if (openMenu && !e.target.closest(".menu-wrap")) hideMenu(true);
 });
 
-/* ── popover panel (activity menu extra) ── */
-const popTrigger = $("#popTrigger"), popPanel = $("#popPanel");
-let popOpen = false;
-function positionPopover(){
-  const r = popTrigger.getBoundingClientRect(), w = popPanel.offsetWidth || 340;
-  const center = r.left + r.width / 2;
-  const left = clamp(center - w * 0.82, 8, innerWidth - w - 8);
-  popPanel.style.setProperty("--pop-left", left + "px");
-  popPanel.style.setProperty("--notch-x", clamp(center - left, 16, w - 16) + "px");
-}
-function openPop(){
-  popOpen = true; showElement(popPanel);
-  positionPopover();
-  popTrigger.setAttribute("aria-expanded","true");
-  $("#tabFeed").focus();
-}
-function closePop(){
-  if (!popOpen) return;
-  popOpen = false;
-  popTrigger.setAttribute("aria-expanded","false");
-  hideElement(popPanel);
-}
-popTrigger.addEventListener("click", e => {
-  e.stopPropagation(); popOpen ? closePop() : openPop();
-});
-document.addEventListener("click", e => {
-  if (popOpen && !popPanel.contains(e.target) && !popTrigger.contains(e.target)) closePop();
-});
-addEventListener("resize", () => { if (popOpen) positionPopover(); });
-
-/* popover tabs with roving tabindex */
-const ptabBtns = [$("#tabFeed"), $("#tabStats")];
-function selectTab(i, focus){
-  ptabBtns.forEach((b,j) => {
-    b.setAttribute("aria-selected", String(i===j));
-    b.tabIndex = i===j ? 0 : -1;
-    $("#" + b.getAttribute("aria-controls")).hidden = i!==j;
-  });
-  if (focus) ptabBtns[i].focus();
-}
-ptabBtns.forEach((b,i) => {
-  b.addEventListener("click", () => selectTab(i,false));
-  b.addEventListener("keydown", e => {
-    const k = e.key; let n = null;
-    if (k==="ArrowRight"||k==="ArrowDown") n=(i+1)%2;
-    else if (k==="ArrowLeft"||k==="ArrowUp") n=(i+1)%2;
-    else if (k==="Home") n=0; else if (k==="End") n=ptabBtns.length-1;
-    if (n!==null){ e.preventDefault(); selectTab(n,true); }
-  });
-});
-
 /* ── window manager ── */
 const REG = {};
 const TITLEBAR_H = 38, MENUBAR_H = 36, GAP = 8;
@@ -229,16 +178,15 @@ function workArea(){
 function placeWindow(id){
   const st = REG[id], el = st.el;
   if (OS.isPhone()) return;                    /* phones: CSS makes windows full-screen sheets */
-  const vw = innerWidth, vh = innerHeight;
+  const vw = innerWidth;
   const w = el.offsetWidth, h = el.offsetHeight || 480;
   const widgetCol = vw > 1100 ? 190 : 14;      /* keep the first widget column visible */
   const anchors = {
     about:      [widgetCol, 92],
-    experience: [Math.min(vw-w-118, vw*0.42), 62],
+    experience: [Math.min(vw-w-114, vw*0.42), 62],
     projects:   [vw*0.30 - w*0.20, 84],
     skills:     [vw*0.50, 152],
     writing:    [vw-w-130, 92],
-    activity:   [Math.max(widgetCol, vw*0.16), 78],
     notes:      [vw*0.44, 120],
     finder:     [vw*0.24, 96],
     terminal:   [vw*0.36, 170],
@@ -248,7 +196,6 @@ function placeWindow(id){
     calculator: [vw*0.62, 150],
     monitor:    [vw*0.34, 120],
     settings:   [vw*0.30, 90],
-    mac:        [(vw-w)/2, 130],
     mail:       [vw*0.34, 110],
     secrets:    [vw*0.36, 96]
   };
@@ -337,7 +284,6 @@ function openWin(id, trigger){
     st.el.style.animation = "none"; st.el.style.visibility = "hidden";
     genie(st, true, () => { st.el.style.visibility = ""; if (!st.min && st.open) focusWin(st); });
   } else { st.el.style.animation = ""; focusWin(st); }
-  if (id === "activity") renderFeed();   /* re-stream the essay cascade on each open */
   OS.emit("open", id);
 }
 function minimizeWin(id, slow){
@@ -517,7 +463,6 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape") return;
   if (e.defaultPrevented) return;            /* an overlay in os.js already handled it */
   if (openMenu) return hideMenu();
-  if (popOpen)  return closePop();
   if (emailOpen) return closeEmailPanel();
   if (e.target.matches?.("input,textarea,[contenteditable]")) return e.target.blur();
   const top = visibleWins()[0];
@@ -528,7 +473,7 @@ document.addEventListener("keydown", e => {
 });
 
 /* ⌘1…⌘7 open windows directly */
-const CMD_IDS = ["about","experience","projects","skills","writing","activity","notes"];
+const CMD_IDS = ["about","experience","projects","skills","writing","notes"];
 document.addEventListener("keydown", e => {
   if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
   const idx = "1234567".indexOf(e.key);
@@ -588,9 +533,11 @@ const ROLES = new Map();
 CATALOG.groups.forEach(g => g.features.forEach(f => ROLES.set(f.id, { f, g })));
 
 const roleNav=$("#roleNav"), roleSearch=$("#roleSearch"), roleCount=$("#roleCount");
-const roleEyebrow=$("#roleEyebrow"), roleTitle=$("#roleTitle"), roleDesc=$("#roleDesc");
-const roleChips=$("#roleChips"), roleBlocks=$("#roleBlocks");
-const roleArt=$("#roleArt"), roleEmoji=$("#roleEmoji"), roleCap=$("#roleCap");
+const roleTile=$("#roleTile"), roleTitle=$("#roleTitle"), roleCo=$("#roleCo"), roleBadge=$("#roleBadge");
+const roleStrip=$("#roleStrip"), roleDesc=$("#roleDesc"), roleBlocks=$("#roleBlocks"), roleArt=$("#roleArt");
+const coName = f => f.company.split(" · ")[0];
+/* a square company tile, cropped from the full logo */
+const roleIcon = OS.roleIcon = f => `<span class="co-tile" style='background:${esc(f.mark.replace(" ", ` url("${f.logo}") `))} no-repeat'></span>`;
 
 function buildRoles(){
   roleNav.innerHTML = CATALOG.groups.map(g => `
@@ -598,7 +545,7 @@ function buildRoles(){
       <div class="feat-group-label">${esc(g.title)}</div>
       ${g.features.map(f => `
         <button class="feat-item" data-feat="${esc(f.id)}"
-          data-search="${esc((f.title+" "+f.company+" "+f.period+" "+f.summary+" "+f.notes.join(" ")+" "+g.title).toLowerCase())}">${esc(f.title)}</button>`).join("")}
+          data-search="${esc((f.title+" "+f.company+" "+f.period+" "+f.summary+" "+f.notes.join(" ")+" "+g.title).toLowerCase())}">${roleIcon(f)}<span><b>${esc(coName(f))}</b><small>${esc(f.title)}</small></span></button>`).join("")}
     </div>`).join("") + `<div class="feat-empty" hidden>No roles match.</div>`;
   $$(".feat-item", roleNav).forEach(b =>
     b.addEventListener("click", () => selectRole(b.dataset.feat)));
@@ -607,21 +554,16 @@ function buildRoles(){
 function selectRole(id){
   const hit = ROLES.get(id); if (!hit) return;
   const { f, g } = hit;
-  roleEyebrow.textContent = g.title;
+  roleTile.innerHTML = roleIcon(f);
   roleTitle.textContent = f.title;
+  roleCo.textContent = f.company;
+  roleBadge.textContent = f.badge || ""; roleBadge.hidden = !f.badge;
+  roleStrip.innerHTML = [["Dates",f.period],["Area",g.title],["In short",f.energy]].map(([k,v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("");
   roleDesc.textContent = f.summary;
-  roleChips.innerHTML =
-    `<span class="chip hot">${esc(f.energy)}</span>` +
-    `<span class="chip">${esc(f.company)}</span>` +
-    `<span class="chip tnum">${esc(f.period)}</span>` +
-    (f.badge ? `<span class="chip live">${esc(f.badge)}</span>` : "");
-  roleBlocks.innerHTML =
-    `<ul class="checklist">${f.notes.map(n =>
-      `<li><svg class="gi"><use href="#i-check"/></svg><span>${rich(n)}</span></li>`).join("")}</ul>`;
-  roleArt.className = `feat-art grad-${f.tint}`;
-  if (f.logo) roleEmoji.innerHTML = `<img src="${esc(f.logo)}" alt="${esc(f.company)} logo">`;
-  else roleEmoji.textContent = f.symbol;
-  roleCap.textContent = `${f.company} · ${f.period}`;
+  roleBlocks.innerHTML = f.notes.map(n => `<li class="ls-row"><svg class="gi"><use href="#i-check"/></svg><span>${rich(n)}</span></li>`).join("");
+  roleArt.style.background = f.mark.split(" ")[0];
+  roleArt.innerHTML = `<img src="${esc(f.logo)}" alt="${esc(coName(f))} logo">`;
+  $(".feat-detail").scrollTop = 0;
   $$(".feat-item", roleNav).forEach(b => {
     const on = b.dataset.feat === id;
     b.classList.toggle("active", on);
@@ -644,82 +586,6 @@ roleSearch.addEventListener("input", () => {
   });
   $(".feat-empty", roleNav).hidden = visible !== 0;
   roleCount.textContent = `${visible}/${ROLES.size}`;
-});
-
-/* ── substack essay feed ── */
-const FEED = (window.NIKKO_SUBSTACK_FEED || []);
-let streamOn = true;
-let feedIdx = 0;          // rotating index for the mini feed + featured card
-
-/* 5s total for all 20 essays = 250ms stagger per row */
-const FEED_STAGGER_MS = 240;
-const msList=$("#msList"), popMs=$("#popMs"), popFeatured=$("#popFeatured");
-function feedRowHTML(s, i){
-  return `
-    <li class="feed-row row-new" style="animation-delay:${i*FEED_STAGGER_MS}ms">
-      <span class="ms-ico" aria-hidden="true">${s.ico}</span>
-      <div class="ms-main">
-        <div class="ms-head">${esc(s.h)}</div>
-        <div class="ms-text">${esc(s.t)}</div>
-        <div class="ms-meta">${esc(s.c)} · ${esc(s.d)}</div>
-      </div>
-      <a class="ms-go" href="${esc(s.u)}" target="_blank" rel="noopener" aria-label="Read: ${esc(s.h)}">
-        <svg class="gi"><use href="#i-ext"/></svg></a>
-    </li>`;
-}
-function renderFeed(){
-  msList.innerHTML = FEED.map(feedRowHTML).join("");
-  if (!streamOn) $$(".feed-row", msList).forEach(r => r.style.animation = "none");
-}
-function renderMini(){
-  popMs.innerHTML = Array.from({length:4},(_,k)=>{
-    const s = FEED[(feedIdx + k) % FEED.length];
-    return `<li><a href="${esc(s.u)}" target="_blank" rel="noopener" title="${esc(s.h)}">
-      <span class="mc-i">${s.ico}</span>
-      <span class="mc-t"><b>${esc(s.h)}</b></span></a></li>`;
-  }).join("");
-}
-function renderFeatured(){
-  const s = FEED[feedIdx % FEED.length];
-  popFeatured.innerHTML =
-    `<span class="eyebrow">Featured</span>
-     <div class="feat-h">${esc(s.h)}</div>
-     <div class="feat-t">${esc(s.t)}</div>
-     <a class="link feat-link" href="${esc(s.u)}" target="_blank" rel="noopener">Read the essay <svg class="gi"><use href="#i-ext"/></svg></a>`;
-}
-renderFeed();
-renderMini();
-renderFeatured();
-
-/* streaming switch ⇄ live pill ⇄ rotation */
-const streamSw=$("#streamSw"), streamLbl=$("#streamLbl"), livePill=$("#livePill");
-streamSw.addEventListener("change", () => {
-  streamOn = streamSw.checked;
-  streamLbl.textContent = streamOn ? "Streaming" : "Paused";
-  livePill.textContent = streamOn ? "● Live" : "◌ Paused";
-  livePill.classList.toggle("warn", !streamOn);
-  livePill.classList.toggle("on", streamOn);
-  renderFeed();
-});
-if (!reduce){
-  setInterval(() => {
-    if (!streamOn) return;
-    feedIdx = (feedIdx + 1) % FEED.length;
-    renderMini();
-    renderFeatured();
-  }, 2600);
-}
-
-/* shuffle reorders the feed and replays the cascade */
-$("#resetFeed").addEventListener("click", e => {
-  flashBusy(e.currentTarget);
-  setTimeout(() => {
-    for (let i = FEED.length - 1; i > 0; i--){
-      const j = (Math.random() * (i + 1)) | 0;
-      [FEED[i], FEED[j]] = [FEED[j], FEED[i]];
-    }
-    renderFeed();
-  }, reduce ? 30 : 300);
 });
 
 /* ── notes app ── */
@@ -761,7 +627,7 @@ function closeEmailPanel(){
   hideElement(emailPanel);
 }
 function resetAboutEmail(){
-  aboutEmailBtn.hidden = false;
+  aboutEmailBtn.setAttribute("aria-expanded","false");
   aboutEmailBox.hidden = true;
   aboutCopyMsg.textContent = "Usually replies within a day or two.";
 }
@@ -775,8 +641,8 @@ $$("[data-email]").forEach(b => {
 /* About panel: expand inline instead of floating */
 if (aboutEmailBtn){
   aboutEmailBtn.addEventListener("click", () => {
-    aboutEmailBtn.hidden = true;
-    aboutEmailBox.hidden = false;
+    aboutEmailBox.hidden = !aboutEmailBox.hidden;
+    aboutEmailBtn.setAttribute("aria-expanded", String(!aboutEmailBox.hidden));
   });
 }
 aboutCopyBtn.addEventListener("click", e => {
