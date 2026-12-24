@@ -341,7 +341,7 @@ button.ls-row>.gi:last-child{width:14px;height:14px;color:var(--muted-2)}
 .tl-ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;flex:none;color:#fff;font-style:normal;
   background:linear-gradient(180deg,var(--a),var(--b));box-shadow:0 1px 2px rgba(0,0,0,.22),inset 0 .8px 0 rgba(255,255,255,.35)}
 .tl-ic .gi{width:17px;height:17px;stroke-width:1.8}
-.t-blue{--a:#4aa3ff;--b:#0a6fe6}.t-green{--a:#5fdc80;--b:#22a94b}.t-orange{--a:#ffb649;--b:#f28411}.t-gray{--a:#a3a9b6;--b:#6d7380}
+.t-blue{--a:#4aa3ff;--b:#0a6fe6}.t-orange{--a:#ffb649;--b:#f28411}.t-gray{--a:#a3a9b6;--b:#6d7380}
 .t-pink{--a:#ff7fa6;--b:#ee2f63}.t-purple{--a:#bb7bff;--b:#7b3be0}.t-cyan{--a:#64d6f7;--b:#1597d1}
 
 /* ── 8. Experience — searchable role explorer ── */

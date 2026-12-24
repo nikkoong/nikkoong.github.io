@@ -16,7 +16,7 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
   4. `apps.js` — Finder, Terminal, Notes, Safari, Calendar, Music, Mail, Calculator, Activity Monitor, System Settings.
   5. `widgets.js` — the Solar widget (the only one).
   6. `phone.js` — phone behaviour: one app at a time, home bar, back gesture, on-screen keyboard.
-- `assets/catalog.js`, `assets/feed.js`, `assets/notes.js`, `assets/desktop.js` — content data only ("Data only, no logic"). Edit résumé roles/essays/notes here, not in HTML. `desktop.js` holds the playful content (files, processes, help text, the one note, the one tune, secrets).
+- `assets/catalog.js`, `assets/feed.js`, `assets/notes.js`, `assets/desktop.js` — content data only ("Data only, no logic"). Edit résumé roles/essays/notes here, not in HTML. `desktop.js` holds the playful content (processes, help text, the one note, the one tune, secrets).
 - `assets/og.png` — 1200×630 social card, a screenshot of the desktop. Retake it if the look changes a lot.
 - `wallpapers/*.svg` — wallpaper files; must also be registered in the `WALLPAPERS` array in `app.js`.
 - `substack_articles/` — gitignored local source exports; never commit it.
@@ -35,7 +35,7 @@ step, no package.json, no tests, no lint. GitHub Pages serves the repo directly 
 - **Phones** (`OS.isPhone()`: under 740px, or a touch screen under 500px tall) get a home screen, full-screen apps and a home bar instead of floating windows and a permanent Dock. That media query is written out in `app.js`, `styles.css` and `desktop.css`; keep the copies identical. While an app is open `body.in-app` is set and `OS.covered` is true, and the wallpaper and widgets stop animating.
 - **On phones the wallpaper canvases are `position:fixed`,** so anything drawn over them on the home screen needs its own `position:relative`.
 - **Touch:** controls need about 40px of tappable height and text fields 16px text (iOS zooms in on anything smaller); see the `(pointer:coarse)` block in `desktop.css`.
-- **Icons** are inline `<symbol>`s in `index.html`, 48×48, built on one shared squircle (`#sq`, clipped with `#sq-clip`, edge light `#sq-edge`). They carry their own corners, so never add `border-radius` to them. Project icons are `i-p-*`. Company tiles in Experience are cropped from the full logo by `mark` in `catalog.js` (`OS.roleIcon`).
+- **Icons** are inline `<symbol>`s in `index.html`, 48×48, built on one shared squircle (`#sq`, clipped with `#sq-clip`, edge light `#sq-edge`). They carry their own corners, so never add `border-radius` to them. Project icons are `i-p-*`. Company tiles in Experience are cropped from the full logo by `mark` in `catalog.js`, or use `icon` if the role has a square image (`OS.roleIcon`).
 - **Sidebar windows** (`.has-side`) draw a full-height sidebar behind the traffic lights; the width is `--sw`.
 - **Bees** appear only after "Do Not Open" → Open Anyway, and in the one note. Keep them out of everything else.
 - **Content markup:** catalog notes support `*metric*` → bold via `rich()`; feed items are escaped with `esc()` so they must be plain text.

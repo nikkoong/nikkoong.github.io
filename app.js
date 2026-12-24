@@ -536,8 +536,8 @@ const roleNav=$("#roleNav"), roleSearch=$("#roleSearch"), roleCount=$("#roleCoun
 const roleTile=$("#roleTile"), roleTitle=$("#roleTitle"), roleCo=$("#roleCo"), roleBadge=$("#roleBadge");
 const roleStrip=$("#roleStrip"), roleDesc=$("#roleDesc"), roleBlocks=$("#roleBlocks"), roleArt=$("#roleArt");
 const coName = f => f.company.split(" · ")[0];
-/* a square company tile, cropped from the full logo */
-const roleIcon = OS.roleIcon = f => `<span class="co-tile" style='background:${esc(f.mark.replace(" ", ` url("${f.logo}") `))} no-repeat'></span>`;
+/* a square company tile: its own icon, or a crop of the full logo */
+const roleIcon = OS.roleIcon = f => `<span class="co-tile" style='background:${esc(f.icon ? `#fff url("${f.icon}") center / cover` : f.mark.replace(" ", ` url("${f.logo}") `))} no-repeat'></span>`;
 
 function buildRoles(){
   roleNav.innerHTML = CATALOG.groups.map(g => `

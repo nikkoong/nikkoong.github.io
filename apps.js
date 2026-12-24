@@ -16,17 +16,15 @@ const docIcon = (name, emoji) => { const ext = /\.(\w{2,4})$/.exec(name)?.[1]; r
 const slug = s => s.toLowerCase().normalize("NFD").replace(/[^\w]+/g,"-").replace(/^-+|-+$/g,"").slice(0,44);
 const file = (name, icon, o) => ({ name, iconHTML:docIcon(name, icon), kind:"Document", ...o });
 const dir = (name, items, icon) => ({ name, dir:items, iconHTML:icon || folderIcon, kind:"Folder" });
-const textFile = f => file(f.name, f.icon, { text:f.text, kind:f.name.split(".").pop().toUpperCase()+" file" });
 const PROJECTS = $$(".proj-card").map(c => ({ name:$("h3",c).textContent, iconHTML:$(".proj-ico",c).outerHTML, meta:$(".proj-meta",c).textContent, desc:$("p",c).textContent.trim(), url:$("a.get",c).getAttribute("href") }));
 const PUBS = $$(".pub-card").map(c => ({ name:$("h3",c).textContent, desc:$("p",c).textContent.trim(), url:$("a.link",c).getAttribute("href") }));
 const FS = dir("nikko", [
   dir("Applications", OS.APPS.map(a => ({ name:a.name+".app", iconHTML:OS.appIcon(a), kind:"Application", win:a.id })), folderWith("app")),
-  dir("Desktop", [...DATA.files.Desktop.map(textFile), { name:"Do Not Open", iconHTML:`<svg viewBox="0 0 48 48"><use href="#i-folder-no"/></svg>`, kind:"Folder", desc:"It says do not open.", act:"donotopen" }], folderWith("display")),
+  dir("Desktop", [{ name:"Do Not Open", iconHTML:`<svg viewBox="0 0 48 48"><use href="#i-folder-no"/></svg>`, kind:"Folder", desc:"It says do not open.", act:"donotopen" }], folderWith("display")),
   dir("Documents", [
     file("LogDecFinal.pdf","📕",{ pdf:"assets/LogDecFinal.pdf", kind:"PDF document" }),
     file("baby-first-bessel.pdf","📗",{ pdf:"assets/baby-first-bessel.pdf", kind:"PDF document" }),
     ...PUBS.filter(p => /^https/.test(p.url)).map(p => file(slug(p.name)+".webloc","🔗",{ url:p.url, desc:p.desc, kind:"Web link" })) ], folderWith("file")),
-  dir("Downloads", DATA.files.Downloads.map(textFile), folderWith("down")),
   dir("Experience", [...OS.ROLES.values()].map(({ f, g }) => file(slug(f.company.split(/[·/]/)[0])+".role", f.symbol, { iconHTML:OS.roleIcon(f), role:f.id, kind:"Role", text:`${f.title}\n${f.company}\n${f.period}   (${g.title})\n\n${f.summary}\n\n${f.notes.map(n => "• "+n.replace(/\*/g,"")).join("\n")}` })), folderWith("case")),
   dir("Projects", PROJECTS.map(p => file(slug(p.name)+".app", "", { iconHTML:p.iconHTML, url:p.url, desc:`${p.meta}. ${p.desc}`, kind:"Project" })), folderWith("cube")),
   dir("Writing", FEED.map(s => file(slug(s.h)+".md", s.ico, { url:s.u, desc:s.t, kind:`Essay · ${s.d}` })), folderWith("pen"))
@@ -39,7 +37,7 @@ function openNode(n){
 
 /* ══ Finder ══ */
 const fItems = $("#fItems"); let cwd = FS, back = [], fwd = [], listView = false, picked = null;
-$("#fSide").innerHTML = `<h4>Favorites</h4>` + [["Home","home"],["Applications","app"],["Desktop","display"],["Documents","file"],["Downloads","down"]].map(sideBtn).join("") +
+$("#fSide").innerHTML = `<h4>Favorites</h4>` + [["Home","home"],["Applications","app"],["Desktop","display"],["Documents","file"]].map(sideBtn).join("") +
   `<h4>Portfolio</h4>` + [["Experience","case"],["Projects","cube"],["Writing","pen"]].map(sideBtn).join("");
 function sideBtn([n,i]){ return `<button data-loc="${n}">${gi(i)}${n === "Home" ? "nikko" : n}</button>`; }
 $("#fSide").addEventListener("click", e => { const b = e.target.closest("[data-loc]"); if (b) go(place(b.dataset.loc)); });

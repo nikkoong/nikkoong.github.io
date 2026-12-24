@@ -1,4 +1,4 @@
-/* Nicholas Ong — desktop content: files, processes, secrets,
+/* Nicholas Ong — desktop content: processes, secrets,
    the note, the tune. Data only, no logic. Text is rendered escaped (plain text). */
 window.NIKKO_DESKTOP = {
   /* cabbage figures come from the sauerkraut essay: 800 W ≈ 56,000 cabbages ≈ 62,000 kg */
@@ -9,22 +9,6 @@ window.NIKKO_DESKTOP = {
 
   /* Help → How to Use This Computer, and the welcome notification */
   help: "⌘K        Spotlight (also: / )\n⌘1 – ⌘6   About … Notes\nF3        Mission Control\nF4        Launchpad\nEsc       put the front window away\nspace     Quick Look, in Finder\n\ndrag a window to a screen edge to tile it\nright-click the desktop or the Dock\nhold ⇧ while minimizing. trust me.\n\nthere are secrets. Help → Secrets keeps score.",
-
-  /* ~/Downloads and other loose files. text opens in Quick Look */
-  files: {
-    Downloads: [
-      { name: "cabbage_model_FINAL_v7_actually_final.csv", icon: "📊",
-        text: "watts,cabbages,kg,landlord_mood\n1,70,78,fine\n60,4200,4650,curious\n800,56000,62000,typing…\n1500,105000,116250,has left the chat" },
-      { name: "sourdough_kubernetes.yaml", icon: "🍞",
-        text: "apiVersion: bread/v1\nkind: Loaf\nmetadata:\n  name: no-knead\nspec:\n  replicas: 2\n  strategy:\n    type: RollingUpdate      # fold, don't knead\n  containers:\n    - name: yeast\n      image: starter:latest   # never pin your starter\n      readinessProbe:\n        initialDelaySeconds: 64800   # 18 hours. leave it alone." },
-      { name: "bagpipe_neighbors_petition.txt", icon: "📜",
-        text: "PETITION\n\nWe, the residents, respectfully request that the\n“interactive explainer” be explained more quietly.\n\nSigned,\nUnits 4A, 4B, 4C, 5A, 5B, 5C, and the building across the street" }
-    ],
-    Desktop: [
-      { name: "todo.txt", icon: "📝",
-        text: "[x] boil water (coal)\n[x] boil water (nuclear)\n[x] boil water (gas)\n[ ] is it all just boiling water\n[x] write essay: it is all just boiling water" }
-    ]
-  },
 
   /* Activity Monitor: name, user, base CPU %, memory, what happens if you quit it */
   processes: [

@@ -384,6 +384,7 @@ $("#desktop").addEventListener("pointerdown", e => {
 /* ── stickies ── */
 const COLORS = ["#fdf09a","#ffc9d9","#c3ecff","#cdf3c4"];
 let notes = load("no-stickies", null) || [{ t:"things to try\n· ⌘K then “60 W”\n· drag the sun\n· right-click stuff\n· do NOT open that folder", c:0 }];
+notes.forEach(n => { n.t = n.t.replace(/\n?· be slow near the bee/, ""); });   /* left over in notes saved by an early preview */
 const saveNotes = () => save("no-stickies", notes);
 function drawStickies(){
   $("#stickies").innerHTML = "";

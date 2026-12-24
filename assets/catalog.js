@@ -1,6 +1,7 @@
 /* Nicholas Ong — portfolio content catalog. Data only, no logic.
    Rendered by the Experience window (searchable role explorer).
-   mark: CSS background values that crop the logo's symbol into a square tile. */
+   mark: CSS background values that crop the logo's symbol into a square tile (its colour also backs the full logo).
+   icon: optional square image to use for the tile instead of the crop. */
 window.NIKKO_PORTFOLIO_CATALOG = {
   locales: {
     "en-US": {
@@ -18,7 +19,8 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               badge: "Current",
               symbol: "\u{1F916}",
               logo: "assets/c1.png",
-              mark: "#014a77 101.7% 33.0% / 321% auto",
+              icon: "assets/c1-icon.png",
+              mark: "#014a77",
               summary: "Building autonomous coding agents and AI-native data infrastructure for 18K+ software engineers at the largest credit card issuer in the U.S.",
               notes: [
                 "Building *autonomous coding agents* for *18K+ software engineers*, including agent memory and the agentic developer experiences around them.",
@@ -61,7 +63,8 @@ window.NIKKO_PORTFOLIO_CATALOG = {
               mark: "#fff 7.8% 64.7% / 348% auto",
               summary: "Bringing human touch to the virtual world through haptic robotic interfaces for surgical simulation and manual-skills training.",
               notes: [
-                "Partnered with developers, researchers, and customers to design *intuitive human-computer experiences* and medical robotics systems for surgical simulation and manual-skills training.",
+                "Partnered with developers, researchers, and customers on *Inverse3*, a haptic robotics device enabling immersive *VR/AR surgical training*, designing intuitive human-computer experiences for surgical simulation and manual-skills training.",
+                "Defined and shipped the developer-facing *SDK and API*, enabling third-party platform integrations and an extensible ecosystem for surgical simulation content.",
                 "Awarded a *patent* for haptic robotics for AR/VR."
               ]
             }
