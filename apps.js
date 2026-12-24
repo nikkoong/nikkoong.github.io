@@ -213,7 +213,7 @@ const music = OS.music = { playing:false };
 let bus = null, an = null, live = [], timer = 0, nextT = 0, step = 0;
 /* Highland chanter: just-intoned over a 476 Hz low A, same figures as the bagpipe explainer */
 const LOW_A = 476, CH = { G:.875, A:1, B:9/8, C:5/4, D:4/3, E:3/2, F:5/3, g:7/4, a:2 }, BEAT = 60/72;
-const TUNE = "A1 D2 F.5 D.5 F2 E1 D2 B1 A2 A1 D2 F.5 D.5 F2 E1 a5 F1 a1.5 F.5 a.5 F.5 D2.5 F2 E1 D2 B1 A2 A1 D2 F.5 D.5 F2 E1 D5".split(" ").map(x => [x[0], +x.slice(1)]);
+const TUNE = "A1 D2 F.5 D.5 F2 E1 D2 B1 A2 A1 D2 F.5 D.5 F2 E1 a5 F1 a1.5 F.5 a.5 F.5 D2 A1 B1.5 D.5 D.5 B.5 A2 A1 D2 F.5 D.5 F2 E1 D5".split(" ").map(x => [x[0], +x.slice(1)]);
 const AC = () => OS.audio()?.ac;
 function osc(f,type,g,t=0,stop){ const a = AC(), o = a.createOscillator(), v = a.createGain(); if (type instanceof PeriodicWave) o.setPeriodicWave(type); else o.type = type; o.frequency.value = f; v.gain.value = g; o.connect(v); o.start(t); if (stop) o.stop(stop); return [o,v]; }
 let reed = null; const reedWave = () => reed ??= AC().createPeriodicWave(new Float32Array(16), new Float32Array([0,.5,.8,1,.75,.55,.62,.36,.3,.2,.16,.12,.08,.06,.04,.03]));
